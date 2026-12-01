@@ -1,0 +1,5 @@
+# https://futurexy.com
+User-agent: *
+Allow: /
+
+Sitemap: https://futurexy.com/sitemap.xml

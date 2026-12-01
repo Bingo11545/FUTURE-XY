@@ -1,0 +1,48 @@
+/* Site-wide Matrix binary rain
+   ------------------------------------------------------------------
+   The canvas is fixed behind all content. The veil is deliberately light:
+   it only takes the edge off the brightest glyphs behind long text, it does
+   not paint an opaque sheet over the binary characters. */
+
+.matrix-rain {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.95;
+}
+
+.matrix-veil {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 120% 80% at 50% 0%, rgba(5, 8, 22, 0.08), rgba(5, 8, 22, 0.3) 76%),
+    linear-gradient(
+      180deg,
+      rgba(5, 8, 22, 0.12) 0%,
+      rgba(5, 8, 22, 0.24) 52%,
+      rgba(5, 8, 22, 0.34) 100%
+    );
+}
+
+@media (max-width: 640px) {
+  .matrix-rain {
+    opacity: 0.85;
+  }
+
+  .matrix-veil {
+    background:
+      radial-gradient(ellipse 130% 80% at 50% 0%, rgba(5, 8, 22, 0.1), rgba(5, 8, 22, 0.32) 78%),
+      linear-gradient(180deg, rgba(5, 8, 22, 0.14), rgba(5, 8, 22, 0.3));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .matrix-rain {
+    display: none;
+  }
+}

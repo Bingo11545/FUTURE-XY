@@ -1,0 +1,225 @@
+@media (max-width: 1024px) {
+  .hero__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .grid--3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .process {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .footer__grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 860px) {
+  .nav__links,
+  .nav__actions .ui-btn {
+    display: none;
+  }
+
+  .nav__toggle {
+    display: inline-flex;
+  }
+
+  .grid--2 {
+    grid-template-columns: 1fr;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-grid .span-2 {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .grid--3,
+  .process {
+    grid-template-columns: 1fr;
+  }
+
+  .section {
+    padding-block: 56px;
+  }
+
+  .hero__actions .ui-btn {
+    width: 100%;
+  }
+
+  .hero__meta {
+    gap: 18px;
+  }
+
+  .cta {
+    padding: 28px 22px;
+  }
+
+  .footer__grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .service-card {
+    padding: 20px;
+  }
+}
+
+/* Contact layout ------------------------------------------------------ */
+
+.contact-layout {
+  display: grid;
+  gap: 32px;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .contact-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+  }
+}
+
+/* Small phones -------------------------------------------------------- */
+
+@media (max-width: 430px) {
+  .section {
+    padding-block: 48px;
+  }
+
+  .section__head {
+    margin-bottom: 26px;
+    gap: 14px;
+  }
+
+  .hero {
+    padding-block: 38px 52px;
+  }
+
+  .hero__title {
+    font-size: clamp(1.85rem, 8.6vw, 2.35rem);
+  }
+
+  .hero__lead {
+    margin-top: 18px;
+    font-size: 0.9375rem;
+  }
+
+  .hero__actions {
+    margin-top: 24px;
+  }
+
+  .hero__meta {
+    gap: 14px 20px;
+    margin-top: 30px;
+    padding-top: 18px;
+  }
+
+  .hero__meta > div {
+    flex: 1 1 calc(50% - 20px);
+    min-width: 0;
+  }
+
+  .hero__meta dd {
+    font-size: 0.875rem;
+  }
+
+  .page-head {
+    padding-block: 40px 26px;
+  }
+
+  .page-head__title {
+    font-size: clamp(1.7rem, 7.6vw, 2.2rem);
+  }
+
+  .page-head__lead {
+    font-size: 0.9375rem;
+  }
+
+  .cta {
+    padding: 24px 18px;
+    gap: 20px;
+    border-radius: var(--radius-lg);
+  }
+
+  .cta .row {
+    width: 100%;
+    gap: 10px;
+  }
+
+  .cta .row .ui-btn {
+    flex: 1 1 100%;
+  }
+
+  .service-card,
+  .product-card__body,
+  .project-card__body,
+  .work-card {
+    padding: 18px;
+  }
+
+  .offer-card {
+    padding: 18px;
+    gap: 16px;
+  }
+
+  .offer-card__points {
+    grid-template-columns: 1fr;
+  }
+
+  .home-offer {
+    padding: 18px;
+    gap: 16px;
+  }
+
+  .contact-layout {
+    gap: 22px;
+  }
+
+  .footer {
+    /* Clear the floating contact dock so nothing sits on top of it. */
+    padding-bottom: 92px;
+  }
+
+  .footer__grid {
+    gap: 24px;
+  }
+
+  .footer__bottom {
+    margin-top: 28px;
+    font-size: 0.75rem;
+    gap: 8px;
+  }
+
+  .breadcrumb {
+    padding-top: 16px;
+    gap: 6px;
+  }
+
+  .case-prose p,
+  .project-hero__lead {
+    font-size: 0.9375rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .hero__title {
+    font-size: 1.75rem;
+  }
+
+  .eyebrow {
+    font-size: 0.625rem;
+  }
+
+  .page-head__title {
+    font-size: 1.6rem;
+  }
+}
+

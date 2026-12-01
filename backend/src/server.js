@@ -1,0 +1,59 @@
+import { createApp } from './app.js';
+import { env } from './config/env.js';
+import { connectDatabase, disconnectDatabase, isInMemoryDatabase } from './config/database.js';
+import { seedDatabase } from './db/seed.js';
+import { startAnalyticsMaintenance, stopAnalyticsMaintenance } from './modules/analytics/analytics.service.js';
+import {
+  startSecurityMaintenance,
+  stopSecurityMaintenance,
+} from './modules/security/security.service.js';
+import { ensureSecuritySettings } from './security/settings.js';
+import { refreshBlockCache } from './security/blocks.js';
+
+async function start() {
+  await connectDatabase();
+
+  // Seed the admin and initial content in development, or when the database is
+  // genuinely empty. Production never overwrites existing records.
+  const result = await seedDatabase({ quiet: false });
+  if (result.adminCreated && env.isProduction) {
+    console.warn('[seed] admin account created from environment values — change the password after first login');
+  }
+
+  // Security state must exist before the first request arrives.
+  await ensureSecuritySettings();
+  await refreshBlockCache().catch(() => {});
+
+  // Anonymise old IPs and delete expired analytics records on a schedule.
+  startAnalyticsMaintenance();
+  // Expire lapsed temporary IP blocks so they stop matching.
+  startSecurityMaintenance();
+
+  const app = createApp();
+  const host = env.isProduction ? '0.0.0.0' : '127.0.0.1';
+
+  const server = app.listen(env.port, host, () => {
+    console.log(`[api] http://${host}:${env.port}${'/api/v1'} (${env.nodeEnv})`);
+    if (isInMemoryDatabase()) console.log('[api] in-memory database — submissions reset on restart');
+    console.log(`[security] firewall active (trust proxy hops: ${env.trustProxy})`);
+  });
+
+  const shutdown = async (signal) => {
+    console.log(`[api] ${signal} received, closing`);
+    stopAnalyticsMaintenance();
+    stopSecurityMaintenance();
+    server.close(async () => {
+      await disconnectDatabase();
+      process.exit(0);
+    });
+    setTimeout(() => process.exit(1), 10000).unref();
+  };
+
+  process.on('SIGINT', () => shutdown('SIGINT'));
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+}
+
+start().catch((error) => {
+  console.error('[api] failed to start:', error);
+  process.exit(1);
+});

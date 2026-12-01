@@ -1,0 +1,96 @@
+.hero__contact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.community__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: clamp(28px, 5vw, 56px);
+  align-items: center;
+  padding: clamp(26px, 4vw, 44px);
+  border: 1px solid rgba(34, 211, 238, 0.26);
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(circle at 12% 0%, rgba(34, 211, 238, 0.14), transparent 55%),
+    linear-gradient(140deg, rgba(59, 130, 246, 0.1), rgba(8, 13, 24, 0.4));
+}
+
+.community__actions {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+
+.community__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.community__social {
+  margin-top: 4px;
+}
+
+/* Contact strip used on About, Contact, service and product pages. */
+.order-alt {
+  display: grid;
+  gap: 8px;
+  padding-top: 12px;
+  margin-top: 4px;
+  border-top: 1px solid var(--color-border);
+}
+
+.order-alt__btn {
+  justify-self: start;
+}
+
+.contact-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 20px 22px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: rgba(148, 163, 184, 0.04);
+}
+
+.contact-strip__title {
+  font-size: 1rem;
+}
+
+.contact-strip__text {
+  margin-top: 6px;
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+  max-width: 52ch;
+}
+
+.contact-strip__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+@media (max-width: 900px) {
+  .community__inner {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .community__buttons .ui-btn,
+  .contact-strip__actions .ui-btn {
+    width: 100%;
+  }
+
+  .contact-strip__actions {
+    width: 100%;
+  }
+}

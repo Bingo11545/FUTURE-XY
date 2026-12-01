@@ -1,0 +1,11 @@
+:root {
+  --admin-sidebar: 244px;
+  --admin-header: 64px;
+  --admin-panel: #0d1626;
+  --admin-radius: 12px;
+
+  /* Restrained motion tokens for the dashboard. */
+  --admin-surface: linear-gradient(170deg, rgba(23, 36, 58, 0.5), rgba(13, 22, 38, 0.92));
+  --admin-glow: rgba(34, 211, 238, 0.16);
+  --admin-transition: 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}

@@ -1,0 +1,27 @@
+{
+  "name": "future-xy",
+  "private": true,
+  "version": "1.0.0",
+  "description": "FUTURE XY — digital agency website, admin dashboard and API",
+  "workspaces": [
+    "shared",
+    "backend",
+    "client",
+    "admin"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,site,admin -c cyan,magenta,yellow \"npm:backend\" \"npm:client\" \"npm:admin\"",
+    "client": "npm run dev -w client",
+    "admin": "npm run dev -w admin",
+    "backend": "npm run dev -w backend",
+    "build": "npm run build -w client && npm run build -w admin",
+    "seed": "npm run seed -w backend",
+    "test:security": "npm run test:security -w backend"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

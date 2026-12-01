@@ -1,0 +1,256 @@
+/* Admin responsive layer
+   ------------------------------------------------------------------
+   Desktop keeps the fixed sidebar. Below 900px the same sidebar becomes a
+   compact slide-in panel (80vw max, never full screen) with a blurred scrim,
+   a close button and Escape support handled in AdminLayout. Tables keep
+   controlled horizontal scrolling instead of dropping columns or actions. */
+
+@media (max-width: 900px) {
+  .admin {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 60;
+    width: min(272px, 80vw);
+    height: 100vh;
+    height: 100dvh;
+    padding: 14px 12px;
+    border-right: 1px solid rgba(34, 211, 238, 0.22);
+    border-radius: 0 16px 16px 0;
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition:
+      transform 280ms cubic-bezier(0.22, 0.61, 0.36, 1),
+      visibility 0s 280ms;
+    box-shadow: 30px 0 70px -40px rgba(0, 0, 0, 0.95);
+    overscroll-behavior: contain;
+  }
+
+  .sidebar.is-open {
+    transform: none;
+    visibility: visible;
+    transition:
+      transform 280ms cubic-bezier(0.22, 0.61, 0.36, 1),
+      visibility 0s;
+  }
+
+  .sidebar__close {
+    display: inline-flex;
+  }
+
+  .sidebar__link {
+    min-height: 46px;
+    font-size: 0.9375rem;
+  }
+
+  .sidebar__brand {
+    padding: 4px 4px 14px;
+  }
+
+  .sidebar-toggle {
+    display: inline-flex;
+  }
+
+  .topbar__user-name {
+    display: none;
+  }
+
+  .content {
+    max-width: none;
+  }
+}
+
+@media (max-width: 620px) {
+  .content {
+    padding: 14px;
+    gap: 16px;
+  }
+
+  .page-title {
+    font-size: 1.2rem;
+  }
+
+  .page-subtitle {
+    font-size: 0.8125rem;
+  }
+
+  .stats {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .stat {
+    padding: 15px 16px;
+  }
+
+  .stat__label {
+    font-size: 0.6875rem;
+  }
+
+  .stat__value {
+    font-size: 1.5rem;
+  }
+
+  .panel__head {
+    padding: 13px 14px;
+    gap: 10px;
+  }
+
+  .panel__title {
+    font-size: 0.875rem;
+  }
+
+  .panel__body {
+    padding: 14px;
+  }
+
+  .table {
+    min-width: 560px;
+    font-size: 0.75rem;
+  }
+
+  .table th,
+  .table td {
+    padding: 9px 12px;
+  }
+
+  .table__actions {
+    gap: 4px;
+  }
+
+  .toolbar {
+    gap: 8px;
+  }
+
+  .toolbar__search {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .toolbar__meta {
+    display: none;
+  }
+
+  .filters {
+    gap: 6px;
+  }
+
+  .filters__btn {
+    padding: 8px 11px;
+    font-size: 0.6875rem;
+  }
+
+  .topbar {
+    height: auto;
+    min-height: 58px;
+    padding: 8px 12px;
+    gap: 10px;
+  }
+
+  .topbar__crumbs {
+    font-size: 0.75rem;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .topbar__crumbs strong {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .topbar__actions {
+    gap: 6px;
+  }
+
+  .ui-btn--sm {
+    height: 40px;
+  }
+
+  .ui-input,
+  .ui-select {
+    height: 46px;
+    font-size: 0.9375rem;
+  }
+
+  .editor-form {
+    gap: 16px;
+  }
+
+  .editor-section {
+    padding: 13px;
+  }
+
+  .package-editor__row {
+    padding: 11px;
+  }
+
+  .social-settings__row {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .social-settings__toggles {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .sidebar__logo {
+    height: 30px;
+  }
+
+  .login {
+    padding: 16px;
+  }
+
+  .login__card {
+    padding: 22px;
+  }
+
+  .login__logo {
+    height: 48px;
+  }
+}
+
+@media (max-width: 400px) {
+  .content {
+    padding: 12px;
+    gap: 14px;
+  }
+
+  .page-title {
+    font-size: 1.1rem;
+  }
+
+  .stat {
+    padding: 13px 14px;
+  }
+
+  .panel__head {
+    padding: 12px;
+  }
+
+  .panel__body {
+    padding: 12px;
+  }
+
+  .table {
+    min-width: 520px;
+  }
+
+  .topbar__user {
+    display: none;
+  }
+
+  .avatar {
+    width: 28px;
+    height: 28px;
+  }
+
+  .filters__btn {
+    padding: 7px 10px;
+  }
+}

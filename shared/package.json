@@ -1,0 +1,16 @@
+{
+  "name": "@futurexy/shared",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./server": "./src/server.js",
+    "./styles/tokens.css": "./src/styles/variables.css",
+    "./styles/components.css": "./src/styles/components.css"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  }
+}

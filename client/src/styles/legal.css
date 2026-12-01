@@ -1,0 +1,143 @@
+/* Legal pages --------------------------------------------------------- */
+
+.legal {
+  max-width: 76ch;
+}
+
+.legal > * + * {
+  margin-top: 14px;
+}
+
+.legal h2 {
+  margin-top: 34px;
+  font-size: 1.25rem;
+  color: var(--color-text);
+}
+
+.legal h2:first-child {
+  margin-top: 0;
+}
+
+.legal p,
+.legal li {
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  color: var(--color-text-secondary);
+}
+
+.legal ul {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 6px;
+}
+
+.legal strong {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.legal a {
+  color: var(--color-secondary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.legal code {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(148, 163, 184, 0.12);
+  color: var(--color-text);
+}
+
+.legal__updated {
+  margin-top: 14px;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-dim);
+}
+
+.legal__table-wrap {
+  margin-top: 16px;
+  overflow-x: auto;
+  border: var(--hairline);
+  border-radius: var(--radius-md);
+  overscroll-behavior-x: contain;
+}
+
+.legal__table {
+  width: 100%;
+  min-width: 480px;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+
+.legal__table th {
+  text-align: left;
+  padding: 10px 14px;
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-dim);
+  border-bottom: var(--hairline);
+  background: rgba(148, 163, 184, 0.04);
+}
+
+.legal__table td {
+  padding: 12px 14px;
+  border-bottom: var(--hairline);
+  vertical-align: top;
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
+
+.legal__table tr:last-child td {
+  border-bottom: 0;
+}
+
+.legal__inline-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--color-secondary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.legal__contact {
+  margin-top: 22px;
+  padding: 18px;
+  display: grid;
+  gap: 14px;
+  border: var(--hairline);
+  border-radius: var(--radius-md);
+  background: rgba(148, 163, 184, 0.04);
+}
+
+.legal__contact-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+}
+
+@media (max-width: 640px) {
+  .legal p,
+  .legal li {
+    font-size: 0.875rem;
+  }
+
+  .legal h2 {
+    font-size: 1.125rem;
+    margin-top: 28px;
+  }
+}
