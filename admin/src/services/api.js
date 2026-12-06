@@ -47,7 +47,7 @@ async function request(path, { method = 'GET', body, signal } = {}) {
       !['localhost', '127.0.0.1'].includes(window.location.hostname)
     ) {
       throw new ApiClientError(
-        'API endpoint not found (404). Configure VITE_API_URL (or VITE_API_BASE_URL) to your backend origin and redeploy.',
+        'API endpoint not found (404). Configure VITEAPIURL (or VITE_API_URL / VITE_API_BASE_URL) to your backend origin and redeploy.',
         { status: 404 },
       );
     }
