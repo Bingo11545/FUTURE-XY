@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "identifier": "urn:air:futurexy.com.et:site:homepage",
+      "displayName": "FUTURE XY Website",
+      "type": "text/html",
+      "url": "https://futurexy.com.et/",
+      "description": "Official website of FUTURE XY, a digital agency providing web development, SEO, digital marketing, automation, and digital product purchasing assistance.",
+      "representativeQueries": [
+        "FUTURE XY digital agency",
+        "website development services",
+        "digital marketing and SEO"
+      ]
+    }
+  ]
+}

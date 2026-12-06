@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import {
   DIVISIONS,
@@ -36,7 +37,16 @@ export function HomePage() {
     canonicalPath: '/',
   });
 
-  const { data: products, loading: productsLoading } = useApi(() => productService.featured(), []);
+  const [productsEnabled, setProductsEnabled] = useState(false);
+  useEffect(() => {
+    const id = window.setTimeout(() => setProductsEnabled(true), 0);
+    return () => window.clearTimeout(id);
+  }, []);
+
+  const { data: products, loading: productsLoading } = useApi(
+    () => (productsEnabled ? productService.featured() : Promise.resolve(null)),
+    [productsEnabled],
+  );
 
   return (
     <>
@@ -111,9 +121,9 @@ export function HomePage() {
             </Link>
           </Reveal>
 
-          {productsLoading ? <ProductGridSkeleton /> : null}
+          {productsLoading || !productsEnabled ? <ProductGridSkeleton /> : null}
 
-          {!productsLoading && products?.length ? (
+          {!productsLoading && productsEnabled && products?.length ? (
             <Reveal className="grid grid--3 product-grid" delay={60}>
               {products.map((product) => (
                 <ProductCard key={product.slug} product={product} />
@@ -121,7 +131,7 @@ export function HomePage() {
             </Reveal>
           ) : null}
 
-          {!productsLoading && !products?.length ? (
+          {!productsLoading && productsEnabled && !products?.length ? (
             <p className="empty">Digital products are being prepared.</p>
           ) : null}
         </div>

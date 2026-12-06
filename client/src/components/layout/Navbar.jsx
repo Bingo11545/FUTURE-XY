@@ -4,9 +4,9 @@ import { ChevronDown, Menu } from 'lucide-react';
 import { Button, NAV_LINKS } from '@futurexy/shared';
 import { services } from '../../data/services.js';
 import { productService } from '../../services/productService.js';
-import { useApi } from '../../hooks/useApi.js';
 import { NavDrawer } from './NavDrawer.jsx';
-import logo from '../../assets/images/logo.png';
+const logoWebp = '/logo-small.webp';
+const logoPng = '/logo-small.png';
 
 const linkClass = ({ isActive }) => `nav__link${isActive ? ' is-active' : ''}`;
 
@@ -183,11 +183,39 @@ export function Navbar() {
   const toggleRef = useRef(null);
   const { pathname } = useLocation();
 
-  // Services are static; only products come from the API.
-  const { data: products } = useApi(
-    (signal) => productService.list({ limit: 6 }).then((payload) => payload.data),
-    [],
-  );
+  // Services are static; only products come from the API. Defer the fetch so it
+  // does not compete with the first paint / LCP.
+  const [products, setProducts] = useState(null);
+  useEffect(() => {
+    let active = true;
+    const run = () => {
+      productService
+        .list({ limit: 6 })
+        .then((payload) => {
+          if (active) setProducts(payload?.data ?? []);
+        })
+        .catch(() => {
+          if (active) setProducts([]);
+        });
+    };
+    const id =
+      typeof window !== 'undefined' && 'requestIdleCallback' in window
+        ? window.requestIdleCallback(run, { timeout: 1500 })
+        : window.setTimeout(run, 0);
+    return () => {
+      active = false;
+      if (typeof window !== 'undefined' && 'cancelIdleCallback' in window && typeof id === 'number') {
+        // requestIdleCallback returns a number too; cancelIdleCallback is safe for it.
+        try {
+          window.cancelIdleCallback(id);
+        } catch {
+          window.clearTimeout(id);
+        }
+      } else {
+        window.clearTimeout(id);
+      }
+    };
+  }, []);
 
   // Close without stealing focus when the route changes underneath the drawer.
   useEffect(() => {
@@ -209,7 +237,18 @@ export function Navbar() {
       <header className="nav">
         <div className="container nav__inner">
           <Link to="/" className="brand" aria-label="FUTURE XY home">
-            <img className="brand__logo" src={logo} alt="FUTURE XY" />
+            <picture>
+              <source srcSet={logoWebp} type="image/webp" />
+              <img
+                className="brand__logo"
+                src={logoPng}
+                alt="FUTURE XY"
+                width="132"
+                height="88"
+                fetchPriority="high"
+                decoding="async"
+              />
+            </picture>
           </Link>
 
           <nav className="nav__links" aria-label="Primary">

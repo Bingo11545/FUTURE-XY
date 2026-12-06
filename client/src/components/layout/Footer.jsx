@@ -10,7 +10,7 @@ import {
 } from '@futurexy/shared';
 import { useSiteSettings } from '../../app/providers/SettingsProvider.jsx';
 import { useCookieConsent } from '../../app/providers/ConsentProvider.jsx';
-import logo from '../../assets/images/logo.png';
+const logo = '/logo-small.png';
 
 const LEGAL_LINKS = [
   { to: '/privacy-policy', label: 'Privacy Policy' },

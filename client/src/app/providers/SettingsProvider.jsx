@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { socialLinkDefaults, socialLinks as officialLinks } from '@futurexy/shared';
 import { api } from '../../services/api.js';
 import { useApi } from '../../hooks/useApi.js';
@@ -14,9 +14,19 @@ const FALLBACK_LINKS = socialLinkDefaults
  * configuration is used, so contact links never disappear from the site.
  */
 export function SiteSettingsProvider({ children }) {
+  const [enabled, setEnabled] = useState(false);
+
+  useEffect(() => {
+    const id = window.setTimeout(() => setEnabled(true), 0);
+    return () => window.clearTimeout(id);
+  }, []);
+
   const { data } = useApi(
-    (signal) => api.get('/settings/public', { signal }).then((payload) => payload.data),
-    [],
+    (signal) =>
+      enabled
+        ? api.get('/settings/public', { signal }).then((payload) => payload.data)
+        : Promise.resolve(null),
+    [enabled],
   );
 
   const value = useMemo(() => {
