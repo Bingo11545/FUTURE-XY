@@ -12,9 +12,10 @@ export function ServiceDetailsPage() {
   const { socialLinks } = useSiteSettings();
 
   usePageMeta({
-    title: service?.seoTitle ?? 'Service',
+    title: service?.seoTitle ?? 'Service not found',
     description: service?.seoDescription ?? '',
     keywords: service?.keywords,
+    noindex: !service,
   });
 
   if (!service) {

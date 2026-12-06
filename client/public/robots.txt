@@ -1,5 +1,11 @@
-# https://futurexy.com
+# FUTURE XY — Crawling rules for https://futurexy.com.et
 User-agent: *
 Allow: /
+Disallow: /admin/
+Disallow: /dashboard/
+Disallow: /api/
+Disallow: /login/
+Disallow: /register/
+Disallow: /private/
 
-Sitemap: https://futurexy.com/sitemap.xml
+Sitemap: https://futurexy.com.et/sitemap.xml

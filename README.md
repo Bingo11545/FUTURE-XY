@@ -212,7 +212,7 @@ services, every project case study and every published product (`GET /products`,
 seeded catalog when the API is not running).
 
 `SITE_URL` sets the origin used in `<loc>` and the robots.txt `Sitemap:` line (default
-`https://futurexy.com`); set it before `npm run build -w client` so the deployed sitemap matches the
+`https://futurexy.com.et`); set it before `npm run build -w client` so the deployed sitemap matches the
 live domain.
 
 Because the client is a client-rendered SPA:

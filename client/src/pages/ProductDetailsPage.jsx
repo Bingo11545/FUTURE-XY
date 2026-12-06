@@ -52,6 +52,7 @@ export function ProductDetailsPage() {
   usePageMeta({
     title: product?.seoTitle || product?.name || 'Digital product',
     description: product?.seoDescription || product?.shortDescription || '',
+    noindex: Boolean(!loading && (error || !product)),
   });
 
   if (loading) return <div className="container" style={{ paddingBlock: 80 }}><Spinner label="Loading product…" /></div>;

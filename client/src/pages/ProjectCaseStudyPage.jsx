@@ -42,6 +42,7 @@ export function ProjectCaseStudyPage() {
     keywords: project
       ? [`${project.name} case study`, 'FUTURE XY project', project.category, 'web development case study']
       : undefined,
+    noindex: !project,
   });
 
   if (!project) {

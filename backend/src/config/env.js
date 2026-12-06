@@ -96,6 +96,7 @@ export const env = {
   mongoUri: process.env.MONGODB_URI ?? '',
   clientUrl: required('CLIENT_URL', 'http://localhost:5173'),
   adminUrl: required('ADMIN_URL', 'http://localhost:5174'),
+  siteUrl: process.env.SITE_URL ?? 'https://futurexy.com.et',
   sessionSecret: required('SESSION_SECRET', 'dev-only-session-secret-change-me'),
   cookieSecret: required('COOKIE_SECRET', 'dev-only-cookie-secret-change-me'),
   admin: {

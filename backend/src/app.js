@@ -77,6 +77,12 @@ export function createApp() {
   app.use(sanitizeInput);
   app.use(securityMonitor);
 
+  app.get('/robots.txt', (_req, res) => {
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    res.status(200).send('User-agent: *\nDisallow: /\n');
+  });
+
   app.get('/', (_req, res) => {
     res.json({
       success: true,

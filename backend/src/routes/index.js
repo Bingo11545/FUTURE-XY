@@ -23,8 +23,11 @@ import { list as listMessages, updateStatus } from '../modules/contacts/contact.
 import { dashboardRouter } from '../modules/dashboard/dashboard.routes.js';
 import { adminAnalyticsRouter, analyticsRouter } from '../modules/analytics/analytics.routes.js';
 import { securityRouter } from '../modules/security/security.routes.js';
+import { getDynamicSitemap } from '../modules/seo/sitemap.js';
 
 export const apiRouter = Router();
+
+apiRouter.get('/sitemap.xml', getDynamicSitemap);
 
 apiRouter.get(
   '/health',

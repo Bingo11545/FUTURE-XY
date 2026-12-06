@@ -4,7 +4,11 @@ import { Button } from '@futurexy/shared';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 
 export function NotFoundPage() {
-  usePageMeta({ title: 'Page not found', description: 'This page does not exist.' });
+  usePageMeta({
+    title: 'Page not found',
+    description: 'This page does not exist.',
+    noindex: true,
+  });
 
   return (
     <section className="section" style={{ minHeight: '52vh', display: 'grid', placeItems: 'center' }}>
