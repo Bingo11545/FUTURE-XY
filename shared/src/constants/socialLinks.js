@@ -11,6 +11,7 @@ export const socialLinks = {
   tiktok: 'https://www.tiktok.com/@futurexy0',
   x: 'https://x.com/futurexy8t',
   facebook: 'https://web.facebook.com/people/Futurexy/61596711419287/',
+  linkedin: 'https://www.linkedin.com/company/futurexy01/',
 };
 
 export const TELEGRAM_SUPPORT_URL = socialLinks.telegramContact;
@@ -77,6 +78,14 @@ export const socialLinkDefaults = [
     enabled: true,
     showOnSite: true,
     order: 7,
+  },
+  {
+    key: 'linkedin',
+    label: 'LinkedIn',
+    url: socialLinks.linkedin,
+    enabled: true,
+    showOnSite: true,
+    order: 8,
   },
 ];
 

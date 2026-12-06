@@ -6,6 +6,7 @@ const SAME_AS_PROFILES = [
   socialLinks.tiktok,
   socialLinks.x,
   socialLinks.facebook,
+  socialLinks.linkedin,
 ].filter(Boolean);
 
 export function organizationNode(origin) {

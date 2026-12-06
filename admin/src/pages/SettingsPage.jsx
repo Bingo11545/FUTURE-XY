@@ -20,6 +20,7 @@ const CHANNEL_LABELS = {
   tiktok: 'TikTok profile',
   x: 'X (Twitter) profile',
   facebook: 'Facebook page',
+  linkedin: 'LinkedIn company page',
 };
 
 export function SettingsPage() {
