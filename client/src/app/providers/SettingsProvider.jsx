@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { socialLinkDefaults, socialLinks as officialLinks } from '@futurexy/shared';
+import { socialLinkDefaults, socialLinks as officialLinks, mergeSocialLinks } from '@futurexy/shared';
 import { api } from '../../services/api.js';
 import { useApi } from '../../hooks/useApi.js';
 
@@ -30,7 +30,11 @@ export function SiteSettingsProvider({ children }) {
   );
 
   const value = useMemo(() => {
-    const links = data?.socialLinks?.length ? data.socialLinks : FALLBACK_LINKS;
+    // Merge backend records over the official defaults so any platform missing
+    // from older backends (e.g. LinkedIn) is still restored from the shared config.
+    const links = data?.socialLinks?.length
+      ? mergeSocialLinks(data.socialLinks).filter((item) => item.enabled && item.showOnSite)
+      : FALLBACK_LINKS;
 
     return {
       settings: data ?? null,
