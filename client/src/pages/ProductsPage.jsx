@@ -119,19 +119,21 @@ export function ProductsPage() {
 
           {!loading && !error ? (
             <>
-              <div className="filters-row">
-                {categories.map((item) => (
-                  <button
-                    key={item}
-                    type="button"
-                    className="ui-pagination__btn"
-                    aria-current={item === category ? 'page' : undefined}
-                    onClick={() => setCategory(item)}
-                  >
-                    {item}
-                  </button>
-                ))}
-              </div>
+              {(products ?? []).length > 0 ? (
+                <div className="filters-row">
+                  {categories.map((item) => (
+                    <button
+                      key={item}
+                      type="button"
+                      className="ui-pagination__btn"
+                      aria-current={item === category ? 'page' : undefined}
+                      onClick={() => setCategory(item)}
+                    >
+                      {item}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
 
               {visible.length > 0 ? (
                 <div className="grid grid--3 product-grid">
@@ -140,7 +142,11 @@ export function ProductsPage() {
                   ))}
                 </div>
               ) : (
-                <p className="empty">No products are published in this category yet.</p>
+                <p className="empty">
+                  {(products ?? []).length === 0
+                    ? 'No products are published yet.'
+                    : 'No products are published in this category yet.'}
+                </p>
               )}
             </>
           ) : null}

@@ -39,6 +39,18 @@ async function request(path, { method = 'GET', body, signal } = {}) {
     if (response.status === 401 && !path.startsWith('/auth/login')) {
       window.dispatchEvent(new Event('fxy:unauthorized'));
     }
+    if (
+      response.status === 404 &&
+      !payload &&
+      !adminEnv.apiOrigin &&
+      typeof window !== 'undefined' &&
+      !['localhost', '127.0.0.1'].includes(window.location.hostname)
+    ) {
+      throw new ApiClientError(
+        'API endpoint not found (404). Configure VITE_API_URL (or VITE_API_BASE_URL) to your backend origin and redeploy.',
+        { status: 404 },
+      );
+    }
     throw new ApiClientError(payload?.message ?? `Request failed (${response.status})`, {
       status: response.status,
       errors: payload?.errors ?? [],

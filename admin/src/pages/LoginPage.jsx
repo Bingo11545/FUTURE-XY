@@ -46,6 +46,15 @@ export function LoginPage() {
       navigate(target, { replace: true });
     } catch (error) {
       setStatus('error');
+      if (Array.isArray(error?.errors) && error.errors.length > 0) {
+        const fieldErrors = {};
+        for (const item of error.errors) {
+          if (item?.field && item?.message && !fieldErrors[item.field]) {
+            fieldErrors[item.field] = item.message;
+          }
+        }
+        setErrors(fieldErrors);
+      }
       setFeedback(error.message);
     }
   };

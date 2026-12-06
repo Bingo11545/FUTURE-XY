@@ -74,15 +74,21 @@ function validateUrlList(key, rawValue) {
   return parts.join(',');
 }
 
-function validateSecret(key) {
-  const value = requireEnv(key);
-  if (value.length < 32) {
-    throw new Error(`[env] ${key} must be at least 32 characters long`);
+function validateSecret(key, fallbackKey) {
+  const raw = String(process.env[key] ?? (fallbackKey ? process.env[fallbackKey] : '') ?? '').trim();
+  const label = !process.env[key] && fallbackKey && process.env[fallbackKey] ? fallbackKey : key;
+  if (!raw) {
+    throw new Error(
+      `[env] Missing required environment variable ${key}. Configure ${key} in your root .env file or hosting environment.`,
+    );
   }
-  if (KNOWN_WEAK_SECRETS.has(value.toLowerCase())) {
-    throw new Error(`[env] ${key} uses a documented placeholder value; generate a unique random secret`);
+  if (raw.length < 32) {
+    throw new Error(`[env] ${label} must be at least 32 characters long`);
   }
-  return value;
+  if (KNOWN_WEAK_SECRETS.has(raw.toLowerCase())) {
+    throw new Error(`[env] ${label} uses a documented placeholder value; generate a unique random secret`);
+  }
+  return raw;
 }
 
 function validateTrustProxy() {
@@ -164,8 +170,11 @@ const boundedInt = (value, fallback, min, max) => {
 
 const clientUrl = validateUrlList('CLIENT_URL', requireEnv('CLIENT_URL'));
 const adminUrl = validateUrlList('ADMIN_URL', requireEnv('ADMIN_URL'));
-const siteUrl = new URL(validateUrlList('SITE_URL', requireEnv('SITE_URL')).split(',')[0]).origin;
-const sessionSecret = validateSecret('SESSION_SECRET');
+const rawSiteUrl = String(process.env.SITE_URL ?? '').trim();
+const siteUrl = rawSiteUrl
+  ? new URL(validateUrlList('SITE_URL', rawSiteUrl).split(',')[0]).origin
+  : new URL(clientUrl.split(',')[0]).origin;
+const sessionSecret = validateSecret('SESSION_SECRET', 'JWT_SECRET');
 const cookieSecret = validateSecret('COOKIE_SECRET');
 const trustProxy = validateTrustProxy();
 const mongoUri = validateMongoUri();

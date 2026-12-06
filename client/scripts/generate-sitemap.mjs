@@ -101,7 +101,7 @@ export function resolveSiteUrl(rawCandidate) {
 function resolveApiUrl() {
   const explicit = readEnvValue('PRODUCTS_API').trim();
   if (explicit) return explicit.replace(/\/+$/, '');
-  const viteApi = readEnvValue('VITE_API_URL').trim();
+  const viteApi = (readEnvValue('VITE_API_URL') || readEnvValue('VITE_API_BASE_URL')).trim();
   if (viteApi) return `${viteApi.replace(/\/+$/, '')}/api/v1`;
   return '';
 }

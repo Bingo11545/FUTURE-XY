@@ -16,7 +16,11 @@ function normalizeHttpOrigin(rawValue, name) {
   return parsed.origin;
 }
 
-const apiOrigin = normalizeHttpOrigin(import.meta.env.VITE_API_URL, 'VITE_API_URL');
+const rawApiUrl = import.meta.env.VITE_API_URL || import.meta.env.VITE_API_BASE_URL;
+const apiOrigin = normalizeHttpOrigin(
+  rawApiUrl,
+  import.meta.env.VITE_API_URL ? 'VITE_API_URL' : 'VITE_API_BASE_URL',
+);
 const siteUrl = normalizeHttpOrigin(import.meta.env.VITE_SITE_URL, 'VITE_SITE_URL');
 
 export const adminEnv = {
