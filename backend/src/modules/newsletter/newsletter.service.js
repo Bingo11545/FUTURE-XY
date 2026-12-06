@@ -11,7 +11,7 @@ import {
 } from '../../services/email.service.js';
 import { env } from '../../config/env.js';
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 function normalizeEmail(value) {
   return String(value ?? '').trim().toLowerCase();
@@ -19,7 +19,7 @@ function normalizeEmail(value) {
 
 function validateEmail(email) {
   if (!email || !EMAIL_RE.test(email) || email.length > 254) {
-    throw ApiError.validation('Validation failed', [{ field: 'email', message: 'Enter a valid email address' }]);
+    throw ApiError.validation('Enter a valid email address', [{ field: 'email', message: 'Enter a valid email address' }]);
   }
 }
 
@@ -81,11 +81,20 @@ export async function subscribe(rawEmail, meta = {}) {
 
   const verificationUrl = `${clientOrigin()}/newsletter/verify?token=${encodeURIComponent(verificationToken)}`;
 
-  // Email delivery failures are logged by the mailer and must not expose state.
-  try {
-    await sendVerificationEmail({ to: email, verificationUrl });
-  } catch {
-    // Keep the pending record so a resend can be attempted later.
+  // Send the verification email only when SMTP is configured. A delivery failure
+  // (e.g. authentication or network error) is reported to the caller instead of
+  // being swallowed, so the subscriber sees an accurate message. The pending
+  // record is kept so a retry can be attempted later.
+  if (isEmailConfigured()) {
+    try {
+      await sendVerificationEmail({ to: email, verificationUrl });
+    } catch (error) {
+      console.error('[newsletter] verification email failed:', error?.message ?? error);
+      throw new ApiError(
+        502,
+        "We couldn't send your verification email. Please try again later.",
+      );
+    }
   }
 
   return { message: 'If your email is eligible, a verification link has been sent.' };

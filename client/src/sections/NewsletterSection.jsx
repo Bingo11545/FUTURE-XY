@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { api, ApiClientError } from '../services/api.js';
 
-const EMAIL_RE = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export function NewsletterSection() {
   const [email, setEmail] = useState('');
@@ -13,7 +13,7 @@ export function NewsletterSection() {
     event.preventDefault();
     if (status === 'loading' || submitted) return;
 
-    const normalized = email.trim();
+    const normalized = email.trim().toLowerCase();
     if (!EMAIL_RE.test(normalized) || normalized.length > 254) {
       setStatus('error');
       setMessage('Please enter a valid email address.');
@@ -31,9 +31,13 @@ export function NewsletterSection() {
       setSubmitted(true);
     } catch (error) {
       setStatus('error');
+      const detail =
+        error instanceof ApiClientError && Array.isArray(error.errors) && error.errors.length > 0
+          ? error.errors[0].message
+          : null;
       setMessage(
         error instanceof ApiClientError
-          ? error.message
+          ? detail || error.message
           : 'Something went wrong. Please try again.',
       );
     }

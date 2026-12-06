@@ -12,7 +12,7 @@ export function validateRequest(schema, source = 'body') {
 
     const list = Object.entries(errors).map(([field, message]) => ({ field, message }));
     if (list.length > 0) {
-      next(ApiError.validation('Validation failed', list));
+      next(ApiError.validation(list[0]?.message || 'Validation failed', list));
       return;
     }
 
