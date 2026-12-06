@@ -5,7 +5,7 @@
   "outputDirectory": "client/dist",
   "rewrites": [
     {
-      "source": "/((?!api/|sitemap(?:-[a-z0-9-]+)?\\.xml$|robots\\.txt$).*)",
+      "source": "/((?!api/|sitemap(?:-[a-z0-9-]+)?\\.xml$|robots\\.txt$|googlec185f8df2cd2d5a3\\.html$).*)",
       "destination": "/index.html"
     }
   ],
