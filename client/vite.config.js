@@ -9,23 +9,10 @@ export default defineConfig({
       name: 'inject-bing-verification',
       transformIndexHtml(html) {
         // Remove any existing Bing verification meta tags (avoids duplicates).
-        let cleaned = html.replace(
+        const cleaned = html.replace(
           /<meta\s+name=["']msvalidate\.01["']\s+content=["'][^"']*["']\s*\/?>\s*/gi,
           ''
         );
-
-        // Move Vite's module script out of <head> into <body> so <head> contains
-        // only meta/link tags. Bing's HTML parser has repeatedly failed to find
-        // <body> when a <script> preceded the verification tag in <head>.
-        const scriptMatch = cleaned.match(/<script type="module"[^>]*><\/script>/);
-        if (scriptMatch) {
-          cleaned = cleaned.replace(scriptMatch[0], '');
-          cleaned = cleaned.replace('</body>', scriptMatch[0] + '\n  </body>');
-        }
-
-        // Collapse the blank line left behind by the script removal.
-        cleaned = cleaned.replace(/<title>([^<]*)<\/title>\n\s*\n/g, '<title>$1</title>\n');
-
         // Inject exactly one Bing verification meta tag as the last element in
         // <head>, immediately before </head> and <body>.
         return cleaned.replace(
