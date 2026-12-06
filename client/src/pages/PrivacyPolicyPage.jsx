@@ -44,6 +44,15 @@ export function PrivacyPolicyPage() {
         Payment instructions are shared directly by our team after an order is confirmed.
       </p>
 
+      <h2>Newsletter subscriptions</h2>
+      <p>
+        If you subscribe to the FUTURE XY newsletter, we store your email address and subscription
+        status so we can send updates about digital services, new products, technology and exclusive
+        offers. We use double opt-in: you must verify your email before receiving marketing emails.
+        Every marketing email includes an unsubscribe link, and you can unsubscribe at any time. We
+        do not share subscriber email addresses with third parties.
+      </p>
+
       <h2>Visitor analytics</h2>
       <p>
         If you allow analytics, we record anonymous page views so we can see which pages help

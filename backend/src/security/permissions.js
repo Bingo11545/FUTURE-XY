@@ -20,6 +20,8 @@ export const PERMISSIONS = {
   ORDERS_MANAGE: 'orders.manage',
   MESSAGES_VIEW: 'messages.view',
   MESSAGES_MANAGE: 'messages.manage',
+  NEWSLETTER_VIEW: 'newsletter.view',
+  NEWSLETTER_MANAGE: 'newsletter.manage',
   SETTINGS_VIEW: 'settings.view',
   SETTINGS_MANAGE: 'settings.manage',
   SECURITY_VIEW: 'security.view',

@@ -1,6 +1,7 @@
 import { Outlet, ScrollRestoration, useLocation } from 'react-router-dom';
 import { Navbar } from './Navbar.jsx';
 import { Footer } from './Footer.jsx';
+import { NewsletterSection } from '../../sections/NewsletterSection.jsx';
 import { SocialDock } from './SocialDock.jsx';
 import { CursorGlow } from '../fx/CursorGlow.jsx';
 import { MatrixRain } from '../fx/MatrixRain.jsx';
@@ -27,6 +28,7 @@ export function SiteLayout() {
               <Outlet />
             </div>
           </main>
+          <NewsletterSection />
           <Footer />
           <SocialDock />
           <CursorGlow />

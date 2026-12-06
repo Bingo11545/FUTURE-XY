@@ -32,6 +32,7 @@ const NAV_ITEMS = [
   { to: '/orders', label: 'Orders', icon: ShoppingBag },
   { to: '/offers', label: 'Promotional Offers', icon: BadgePercent },
   { to: '/messages', label: 'Messages', icon: Mail },
+  { to: '/newsletter', label: 'Newsletter', icon: Mail },
   { to: '/settings', label: 'Social Settings', icon: Settings },
   { to: '/analytics/settings', label: 'Analytics Settings', icon: SlidersHorizontal },
 ];
@@ -53,6 +54,7 @@ const PAGE_TITLES = {
   '/orders': 'Orders',
   '/offers': 'Promotional Offers',
   '/messages': 'Messages',
+  '/newsletter': 'Newsletter',
   '/settings': 'Social Media Settings',
   '/security': 'Security Center',
   '/security/ip': 'IP Management',

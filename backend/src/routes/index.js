@@ -19,6 +19,8 @@ import { productRouter, adminProductRouter } from '../modules/products/product.r
 import { offerRouter, adminOfferRouter } from '../modules/offers/offer.routes.js';
 import { orderRouter, adminOrderRouter } from '../modules/orders/order.routes.js';
 import { contactRouter } from '../modules/contacts/contact.routes.js';
+import { newsletterRouter } from '../modules/newsletter/newsletter.routes.js';
+import { newsletterAdminRouter } from '../modules/newsletter/newsletter.admin.routes.js';
 import { list as listMessages, updateStatus } from '../modules/contacts/contact.controller.js';
 import { dashboardRouter } from '../modules/dashboard/dashboard.routes.js';
 import { adminAnalyticsRouter, analyticsRouter } from '../modules/analytics/analytics.routes.js';
@@ -58,6 +60,7 @@ apiRouter.use('/products', productRouter);
 apiRouter.use('/offers', offerRouter);
 apiRouter.use('/orders', orderRouter);
 apiRouter.use('/contacts', contactRouter);
+apiRouter.use('/newsletter', newsletterRouter);
 
 apiRouter.use('/settings', settingsRouter);
 apiRouter.use('/analytics', analyticsRouter);
@@ -106,6 +109,8 @@ adminRouter.use(
   permissionFor(PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.SETTINGS_MANAGE),
   adminSettingsRouter,
 );
+
+adminRouter.use('/newsletter', permissionFor(PERMISSIONS.NEWSLETTER_VIEW, PERMISSIONS.NEWSLETTER_MANAGE), newsletterAdminRouter);
 
 adminRouter.get('/messages', requirePermission(PERMISSIONS.MESSAGES_VIEW), listMessages);
 adminRouter.patch(

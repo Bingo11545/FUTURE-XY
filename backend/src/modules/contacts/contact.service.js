@@ -2,6 +2,8 @@ import { ContactMessageModel } from '../../models/ContactMessage.js';
 import { ApiError } from '../../utils/ApiError.js';
 import { buildPagination } from '../../utils/ApiResponse.js';
 import { buildListQuery } from '../../utils/listQuery.js';
+import { safeSend, contactNotificationEmail } from '../../services/email.service.js';
+import { env } from '../../config/env.js';
 
 /** Honeypot field: real visitors never fill the hidden input. */
 function assertNotSpam(payload) {
@@ -13,7 +15,7 @@ function assertNotSpam(payload) {
 export async function createMessage(payload, meta = {}) {
   assertNotSpam(payload);
 
-  return ContactMessageModel.create({
+  const message = await ContactMessageModel.create({
     name: payload.name,
     email: payload.email,
     phone: payload.phone ?? '',
@@ -22,6 +24,12 @@ export async function createMessage(payload, meta = {}) {
     message: payload.message,
     meta,
   });
+
+  if (env.email.adminNotification) {
+    safeSend(contactNotificationEmail(message), env.email.adminNotification).catch(() => {});
+  }
+
+  return message;
 }
 
 export async function listMessages(query = {}) {

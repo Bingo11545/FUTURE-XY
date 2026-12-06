@@ -172,7 +172,13 @@ const boundedInt = (value, fallback, min, max) => {
   return Math.min(max, Math.max(min, parsed));
 };
 
-const clientUrl = validateUrlList('CLIENT_URL', requireEnv('CLIENT_URL'));
+const clientUrlRaw = String(process.env.CLIENT_URL ?? process.env.FRONTEND_URL ?? '').trim();
+if (!clientUrlRaw) {
+  throw new Error(
+    '[env] Missing required environment variable CLIENT_URL (or FRONTEND_URL). Configure CLIENT_URL in your root .env file or hosting environment.',
+  );
+}
+const clientUrl = validateUrlList('CLIENT_URL', clientUrlRaw);
 const adminUrl = validateUrlList('ADMIN_URL', requireEnv('ADMIN_URL'));
 const rawSiteUrl = String(process.env.SITE_URL ?? '').trim();
 const siteUrl = rawSiteUrl
@@ -203,6 +209,7 @@ export const env = {
   clientUrl,
   adminUrl,
   siteUrl,
+  backendPublicUrl: String(process.env.BACKEND_PUBLIC_URL ?? '').trim(),
   sessionSecret,
   cookieSecret,
   admin: {
@@ -211,11 +218,24 @@ export const env = {
     password: adminPassword,
   },
   email: {
-    host: String(process.env.EMAIL_HOST ?? '').trim(),
-    port: validatePort(process.env.EMAIL_PORT, 'EMAIL_PORT', 587),
-    user: String(process.env.EMAIL_USER ?? '').trim(),
-    password: String(process.env.EMAIL_PASSWORD ?? ''),
-    to: String(process.env.EMAIL_TO ?? '').trim(),
+    host: String(process.env.SMTP_HOST ?? process.env.EMAIL_HOST ?? '').trim(),
+    port: validatePort(process.env.SMTP_PORT ?? process.env.EMAIL_PORT, 'SMTP_PORT', 587),
+    secure: bool(
+      process.env.SMTP_SECURE,
+      Number.parseInt(process.env.SMTP_PORT ?? process.env.EMAIL_PORT ?? '587', 10) === 465,
+    ),
+    user: String(process.env.SMTP_USER ?? process.env.EMAIL_USER ?? '').trim(),
+    password: String(process.env.SMTP_PASS ?? process.env.EMAIL_PASSWORD ?? ''),
+    fromName: String(process.env.MAIL_FROM_NAME ?? 'FUTURE XY').trim() || 'FUTURE XY',
+    fromAddress: String(process.env.MAIL_FROM_ADDRESS ?? process.env.EMAIL_FROM ?? '').trim(),
+    adminNotification: String(
+      process.env.ADMIN_NOTIFICATION_EMAIL ?? process.env.EMAIL_TO ?? '',
+    ).trim(),
+  },
+  newsletter: {
+    verificationHours: boundedInt(process.env.NEWSLETTER_VERIFICATION_HOURS, 24, 1, 168),
+    batchSize: boundedInt(process.env.NEWSLETTER_BATCH_SIZE, 25, 1, 100),
+    sendDelayMs: boundedInt(process.env.NEWSLETTER_SEND_DELAY_MS, 250, 0, 5000),
   },
   cloudinary: {
     cloudName: String(process.env.CLOUDINARY_CLOUD_NAME ?? '').trim(),
@@ -242,6 +262,13 @@ export const env = {
     geoHeaders: bool(process.env.ANALYTICS_GEO_HEADERS, true),
   },
 };
+
+if (env.email.host && !env.email.fromAddress) {
+  throw new Error('[env] MAIL_FROM_ADDRESS is required when SMTP_HOST is set');
+}
+if (env.email.host && env.email.user && !env.email.password) {
+  throw new Error('[env] SMTP_PASS is required when SMTP_USER is set');
+}
 
 // A production database must not be reachable over a plaintext connection.
 if (isProduction && /^(mongodb):\/\//i.test(mongoUri)) {

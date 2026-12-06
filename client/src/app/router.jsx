@@ -11,6 +11,8 @@ import { AboutPage } from '../pages/AboutPage.jsx';
 import { ContactPage } from '../pages/ContactPage.jsx';
 import { NotFoundPage } from '../pages/NotFoundPage.jsx';
 import { PrivacyPolicyPage } from '../pages/PrivacyPolicyPage.jsx';
+import { NewsletterVerifyPage } from '../pages/NewsletterVerifyPage.jsx';
+import { UnsubscribePage } from '../pages/UnsubscribePage.jsx';
 import { CookiePolicyPage } from '../pages/CookiePolicyPage.jsx';
 import { TermsPage } from '../pages/TermsPage.jsx';
 
@@ -29,6 +31,8 @@ export const router = createBrowserRouter([
       { path: 'about', element: <AboutPage /> },
       { path: 'contact', element: <ContactPage /> },
       { path: 'privacy-policy', element: <PrivacyPolicyPage /> },
+      { path: 'newsletter/verify', element: <NewsletterVerifyPage /> },
+      { path: 'unsubscribe', element: <UnsubscribePage /> },
       { path: 'cookie-policy', element: <CookiePolicyPage /> },
       { path: 'terms', element: <TermsPage /> },
       { path: '*', element: <NotFoundPage /> },

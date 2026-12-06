@@ -5,6 +5,7 @@ import { AdminLayout } from '../components/layout/AdminLayout.jsx';
 import { LoginPage } from '../pages/LoginPage.jsx';
 import { DashboardPage } from '../pages/DashboardPage.jsx';
 import { MessagesPage } from '../pages/MessagesPage.jsx';
+import { NewsletterPage } from '../pages/NewsletterPage.jsx';
 import { ServicesPage } from '../pages/ServicesPage.jsx';
 import { ProductsPage } from '../pages/ProductsPage.jsx';
 import { OrdersPage } from '../pages/OrdersPage.jsx';
@@ -59,6 +60,7 @@ export const router = createBrowserRouter([
           { path: 'orders', element: <OrdersPage /> },
           { path: 'offers', element: <OffersPage /> },
           { path: 'messages', element: <MessagesPage /> },
+          { path: 'newsletter', element: <NewsletterPage /> },
           { path: 'analytics', element: <AnalyticsPage /> },
           { path: 'analytics/settings', element: <AnalyticsSettingsPage /> },
           { path: 'security', element: <SecurityCenterPage /> },

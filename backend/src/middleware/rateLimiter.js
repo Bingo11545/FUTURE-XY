@@ -70,6 +70,14 @@ export const analyticsLimiter = rateLimit({
   handler: onLimit(EVENT_TYPES.RATE_LIMIT, 'Too many analytics events. Please slow down.'),
 });
 
+export const newsletterLimiter = rateLimit({
+  windowMs: 10 * 60 * 1000,
+  limit: 5,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  handler: onLimit(EVENT_TYPES.RATE_LIMIT, 'Too many subscription requests. Please try again later.'),
+});
+
 export const passwordLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 5,

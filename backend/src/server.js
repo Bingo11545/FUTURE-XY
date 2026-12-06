@@ -9,6 +9,7 @@ import {
 } from './modules/security/security.service.js';
 import { ensureSecuritySettings } from './security/settings.js';
 import { refreshBlockCache } from './security/blocks.js';
+import { verifyEmailConfig } from './services/email.service.js';
 
 async function start() {
   console.log(
@@ -30,6 +31,10 @@ async function start() {
   // Security state must exist before the first request arrives.
   await ensureSecuritySettings();
   await refreshBlockCache().catch(() => {});
+
+  // Validate SMTP connectivity without exposing credentials; email features stay
+  // disabled (and logged) when the host has not configured them yet.
+  await verifyEmailConfig();
 
   // Anonymise old IPs and delete expired analytics records on a schedule.
   startAnalyticsMaintenance();
