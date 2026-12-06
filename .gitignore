@@ -10,3 +10,4 @@ backend/tmp/
 uploads/
 *.log
 npm-debug.log*
+FUTURE-XY/.env.example

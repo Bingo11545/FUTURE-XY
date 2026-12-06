@@ -197,10 +197,8 @@ Three independent deployments plus MongoDB Atlas:
 
 1. **Backend** (Aletcloud or any Node host): `npm install`, start `npm start -w backend`. Set
    `NODE_ENV=production`, `MONGODB_URI`, `SESSION_SECRET`, `COOKIE_SECRET`, `CLIENT_URL`, `ADMIN_URL`.
-2. **Client** (Vercel): `npm run build -w client`, output `client/dist`, set `VITE_API_URL` to the API
-   origin if `/api` is not proxied.
-3. **Admin** (Vercel): `npm run build -w admin`, output `admin/dist`, set `VITE_API_URL` and
-   `VITE_SITE_URL`.
+2. **Client** (Vercel): deploy from repository root (uses root `vercel.json`: `npm run build -w client`, output `client/dist`) or set Root Directory to `client` (uses `client/vercel.json`). Set `VITE_API_URL` to the API origin if `/api` is not proxied.
+3. **Admin** (Vercel): set Root Directory to `admin` (uses `admin/vercel.json`: `cd .. && npm install`, `npm run build`, output `dist`), and set `VITE_API_URL` and `VITE_SITE_URL`.
 
 In production the session cookie is `SameSite=None; Secure`, so both frontends must be served over
 HTTPS and their exact origins listed in `CLIENT_URL` / `ADMIN_URL`.
