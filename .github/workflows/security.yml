@@ -29,4 +29,6 @@ jobs:
         run: node scripts/check-secrets.mjs
 
       - name: Build client and admin
+        env:
+          SITE_URL: https://example.com
         run: npm run build

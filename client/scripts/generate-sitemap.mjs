@@ -10,7 +10,7 @@
  * - Published digital products from `GET /products` (falls back to seeded catalog)
  *
  * Environment:
- *   SITE_URL / VITE_SITE_URL  Canonical HTTPS origin (default https://futurexy.com.et)
+ *   SITE_URL / VITE_SITE_URL  Canonical HTTPS origin (or VERCEL_PROJECT_PRODUCTION_URL on Vercel)
  *   PRODUCTS_API / VITE_API_URL  Backend API origin for published products
  */
 import { execFileSync } from 'node:child_process';
@@ -21,7 +21,6 @@ import { fileURLToPath } from 'node:url';
 import { services } from '../src/data/services.js';
 import { projects } from '../src/data/projects.js';
 
-const DEFAULT_SITE_URL = 'https://futurexy.com.et';
 const MAX_SITEMAP_URLS = 50_000;
 const MAX_SITEMAP_BYTES = 50 * 1024 * 1024;
 const BLOCKED_PREFIXES = ['/admin', '/dashboard', '/api', '/login', '/register', '/private', '/auth', '/404'];
@@ -53,7 +52,7 @@ function readEnvValue(key) {
 
 function isDisallowedHost(hostname) {
   const host = hostname.toLowerCase();
-  if (
+  return (
     host === 'localhost' ||
     host === '127.0.0.1' ||
     host === '0.0.0.0' ||
@@ -64,38 +63,47 @@ function isDisallowedHost(hostname) {
     host.endsWith('.vercel.app') ||
     host.startsWith('staging.') ||
     host.startsWith('dev.')
-  ) {
-    return true;
-  }
-  return false;
+  );
 }
 
-export function resolveSiteUrl(rawCandidate = readEnvValue('SITE_URL') || readEnvValue('VITE_SITE_URL')) {
-  const candidate = String(rawCandidate ?? '').trim();
-  if (!candidate) return DEFAULT_SITE_URL;
+export function resolveSiteUrl(rawCandidate) {
+  const vercelProdHost = readEnvValue('VERCEL_PROJECT_PRODUCTION_URL').trim();
+  const candidate = String(
+    rawCandidate ??
+      (readEnvValue('SITE_URL') ||
+        readEnvValue('VITE_SITE_URL') ||
+        (vercelProdHost ? `https://${vercelProdHost}` : '')),
+  ).trim();
 
-  try {
-    const parsed = new URL(candidate);
-    if (isDisallowedHost(parsed.hostname)) {
-      console.warn(`[sitemap] ignoring non-production origin "${candidate}"; using ${DEFAULT_SITE_URL}`);
-      return DEFAULT_SITE_URL;
-    }
-    if (parsed.protocol !== 'https:') {
-      parsed.protocol = 'https:';
-    }
-    return parsed.origin;
-  } catch {
-    console.warn(`[sitemap] invalid SITE_URL "${candidate}"; using ${DEFAULT_SITE_URL}`);
-    return DEFAULT_SITE_URL;
+  if (!candidate) {
+    throw new Error(
+      '[sitemap] Missing SITE_URL or VITE_SITE_URL. Set SITE_URL in .env or your Vercel environment variables.',
+    );
   }
+
+  let parsed;
+  try {
+    parsed = new URL(candidate);
+  } catch {
+    throw new Error(`[sitemap] Invalid SITE_URL "${candidate}". Provide a valid HTTPS origin.`);
+  }
+
+  if (isDisallowedHost(parsed.hostname)) {
+    throw new Error(
+      `[sitemap] Refusing non-production SITE_URL "${candidate}". Configure your production HTTPS domain in SITE_URL.`,
+    );
+  }
+
+  parsed.protocol = 'https:';
+  return parsed.origin;
 }
 
 function resolveApiUrl() {
-  const explicit = readEnvValue('PRODUCTS_API');
+  const explicit = readEnvValue('PRODUCTS_API').trim();
   if (explicit) return explicit.replace(/\/+$/, '');
-  const viteApi = readEnvValue('VITE_API_URL');
+  const viteApi = readEnvValue('VITE_API_URL').trim();
   if (viteApi) return `${viteApi.replace(/\/+$/, '')}/api/v1`;
-  return 'http://127.0.0.1:5000/api/v1';
+  return '';
 }
 
 function gitLastMod(relativePath, fallbackDate) {
@@ -131,46 +139,50 @@ function formatDate(value, fallbackDate) {
 
 async function publishedProducts(fallbackDate) {
   const apiUrl = resolveApiUrl();
-  try {
-    const items = [];
-    let page = 1;
-    let totalPages = 1;
+  if (apiUrl) {
+    try {
+      const items = [];
+      let page = 1;
+      let totalPages = 1;
 
-    while (page <= totalPages && page <= 20) {
-      const response = await fetch(`${apiUrl}/products?limit=200&page=${page}`, {
-        signal: AbortSignal.timeout(5000),
-      });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const payload = await response.json();
-      const batch = (payload.data ?? []).filter(
-        (product) => product?.slug && (product.status === undefined || product.status === 'published'),
-      );
-      items.push(
-        ...batch.map((product) => ({
-          slug: String(product.slug).trim(),
-          lastmod: formatDate(product.updatedAt, fallbackDate),
-        })),
-      );
-      totalPages = payload.pagination?.totalPages ?? 1;
-      page += 1;
+      while (page <= totalPages && page <= 20) {
+        const response = await fetch(`${apiUrl}/products?limit=200&page=${page}`, {
+          signal: AbortSignal.timeout(5000),
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const payload = await response.json();
+        const batch = (payload.data ?? []).filter(
+          (product) => product?.slug && (product.status === undefined || product.status === 'published'),
+        );
+        items.push(
+          ...batch.map((product) => ({
+            slug: String(product.slug).trim(),
+            lastmod: formatDate(product.updatedAt, fallbackDate),
+          })),
+        );
+        totalPages = payload.pagination?.totalPages ?? 1;
+        page += 1;
+      }
+
+      if (items.length > 0) {
+        console.log(`[sitemap] ${items.length} published products read from ${apiUrl}`);
+        return items;
+      }
+      console.warn(`[sitemap] ${apiUrl} returned no published products; falling back to seeded catalog`);
+    } catch (error) {
+      console.warn(`[sitemap] API unavailable (${error.message}); using seeded product slugs`);
     }
-
-    if (!items.length) throw new Error('API returned no published products');
-    console.log(`[sitemap] ${items.length} published products read from ${apiUrl}`);
-    return items;
-  } catch (error) {
-    const { productsSeed } = await import('../../backend/src/db/seedData.js');
-    const items = productsSeed
-      .filter((product) => product?.slug && (product.status === undefined || product.status === 'published'))
-      .map((product) => ({
-        slug: product.slug,
-        lastmod: fallbackDate,
-      }));
-    console.warn(
-      `[sitemap] API unavailable (${error.message}); using ${items.length} seeded product slugs`,
-    );
-    return items;
+  } else {
+    console.warn('[sitemap] PRODUCTS_API / VITE_API_URL not set; using seeded product slugs');
   }
+
+  const { productsSeed } = await import('../../backend/src/db/seedData.js');
+  return productsSeed
+    .filter((product) => product?.slug && (product.status === undefined || product.status === 'published'))
+    .map((product) => ({
+      slug: product.slug,
+      lastmod: fallbackDate,
+    }));
 }
 
 const escapeXml = (value) =>

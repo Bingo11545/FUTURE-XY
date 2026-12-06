@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { env } from '../../config/env.js';
 import { AuditLogModel } from '../../models/AuditLog.js';
 import { AdminSessionModel } from '../../models/AdminSession.js';
 import { IPRuleModel } from '../../models/IPRule.js';
@@ -121,7 +122,7 @@ export async function getOverview() {
       alerts: settings.securityAlertsEnabled,
       monitorPublicTraffic: settings.monitorPublicTraffic,
       mfa: false,
-      https: process.env.NODE_ENV === 'production',
+      https: env.isProduction,
     },
     counts: {
       blockedTotal,

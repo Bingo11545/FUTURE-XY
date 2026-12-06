@@ -1,22 +1,19 @@
 import { useEffect } from 'react';
 import { APP_NAME } from '@futurexy/shared';
-
-const DEFAULT_SITE_ORIGIN = 'https://futurexy.com.et';
+import { clientEnv } from '../config/env.js';
 
 function resolveCanonicalOrigin() {
-  const configured = (import.meta.env.VITE_SITE_URL ?? '').trim();
-  if (configured) {
-    try {
-      const url = new URL(configured);
-      if (url.hostname !== 'localhost' && url.hostname !== '127.0.0.1') {
-        url.protocol = 'https:';
-        return url.origin;
-      }
-    } catch {
-      /* ignore invalid VITE_SITE_URL */
+  const configured = clientEnv.siteUrl;
+  if (!configured) return '';
+  try {
+    const url = new URL(configured);
+    if (url.hostname !== 'localhost' && url.hostname !== '127.0.0.1') {
+      url.protocol = 'https:';
     }
+    return url.origin;
+  } catch {
+    return '';
   }
-  return DEFAULT_SITE_ORIGIN;
 }
 
 function buildCanonicalUrl(canonicalPath) {
@@ -24,7 +21,7 @@ function buildCanonicalUrl(canonicalPath) {
   const rawPath = canonicalPath ?? window.location.pathname ?? '/';
   const collapsed = `/${String(rawPath).replace(/^\/+/, '').replace(/\/{2,}/g, '/')}`;
   const normalized = collapsed.length > 1 ? collapsed.replace(/\/+$/, '') : '/';
-  return `${origin}${normalized}`;
+  return origin ? `${origin}${normalized}` : normalized;
 }
 
 function setMeta(attribute, key, content) {

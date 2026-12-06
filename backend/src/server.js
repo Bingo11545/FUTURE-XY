@@ -30,10 +30,20 @@ async function start() {
   startSecurityMaintenance();
 
   const app = createApp();
-  const host = env.isProduction ? '0.0.0.0' : '127.0.0.1';
+  const isLocalOrigin = (value) =>
+    /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(?::\d+)?(\/|$)/i.test(String(value ?? '').trim());
+  const isHosted =
+    env.isProduction ||
+    Boolean(process.env.HOST) ||
+    !isLocalOrigin(env.clientUrl) ||
+    !isLocalOrigin(env.adminUrl);
+  const host = process.env.HOST || (isHosted ? '0.0.0.0' : '127.0.0.1');
 
   const server = app.listen(env.port, host, () => {
     console.log(`[api] http://${host}:${env.port}${'/api/v1'} (${env.nodeEnv})`);
+    if (!env.isProduction && isHosted) {
+      console.warn('[api] running with HTTPS origins while NODE_ENV != production — set NODE_ENV=production in your host env');
+    }
     if (isInMemoryDatabase()) console.log('[api] in-memory database — submissions reset on restart');
     console.log(`[security] firewall active (trust proxy hops: ${env.trustProxy})`);
   });

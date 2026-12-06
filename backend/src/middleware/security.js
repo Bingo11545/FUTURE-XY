@@ -1,5 +1,6 @@
 import { apiError } from '@futurexy/shared/server';
 import { clientIp, normalizeIp } from '../utils/ipAddress.js';
+import { allowedOrigins } from '../config/env.js';
 import { findBlockForIp, recordBlockHit, invalidateBlockCache } from '../security/blocks.js';
 import { getSecuritySettings, peekSecuritySettings } from '../security/settings.js';
 import { EVENT_TYPES, noteDetection, recordSecurityEvent } from '../security/events.js';
@@ -262,9 +263,10 @@ export function noteViolation(req, type, options = {}) {
 }
 
 /**
- * Admin reads (analytics exports, JSON) are same-origin only. Browsers send
- * Sec-Fetch-Site automatically, so a cross-site page cannot pull them even if
- * the cookie is SameSite=None.
+ * Admin reads (analytics exports, JSON) reject cross-site navigations and
+ * untrusted origins. Cross-site CORS fetches from the allowlisted admin
+ * origin are permitted so separate-domain deployments (e.g. Vercel + API host)
+ * work while browser-enforced CORS still blocks third-party sites.
  */
 export function rejectCrossSiteReads(req, res, next) {
   if (req.method !== 'GET' && req.method !== 'HEAD') {
@@ -273,7 +275,10 @@ export function rejectCrossSiteReads(req, res, next) {
   }
 
   const site = String(req.get('sec-fetch-site') ?? '').toLowerCase();
-  if (site === 'cross-site') {
+  const origin = req.get('origin') ?? '';
+  const mode = String(req.get('sec-fetch-mode') ?? '').toLowerCase();
+
+  if (site === 'cross-site' && (!origin || !allowedOrigins.includes(origin) || (mode && mode !== 'cors'))) {
     reject(res, 403, 'Cross-site request blocked');
     return;
   }

@@ -33,13 +33,15 @@ export function csrfProtection(req, _res, next) {
     return;
   }
 
+  const source = requestOrigin(req);
   const site = String(req.get('sec-fetch-site') ?? '').toLowerCase();
-  if (site === 'cross-site') {
+  const mode = String(req.get('sec-fetch-mode') ?? '').toLowerCase();
+
+  // Allow cross-site CORS requests only when the browser-enforced Origin matches our allowlist.
+  if (site === 'cross-site' && (!source || !allowedOrigins.includes(source) || (mode && mode !== 'cors'))) {
     next(ApiError.forbidden('Cross-site request blocked'));
     return;
   }
-
-  const source = requestOrigin(req);
 
   if (source && allowedOrigins.includes(source)) {
     next();

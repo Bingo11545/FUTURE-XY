@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { env } from '../../config/env.js';
+import { assertValidSeedAdminCredentials, env } from '../../config/env.js';
 import { AdminModel } from '../../models/Admin.js';
 import { AdminSessionModel } from '../../models/AdminSession.js';
 import { ApiError } from '../../utils/ApiError.js';
@@ -19,11 +19,16 @@ const PASSWORD_MAX_LENGTH = 128;
 // reveal whether an account is registered.
 const DUMMY_HASH = bcrypt.hashSync('future-xy-timing-placeholder', 12);
 
+const isHttpsDeployment =
+  env.isProduction ||
+  /^https:\/\//i.test(env.adminUrl) ||
+  /^https:\/\//i.test(env.clientUrl);
+
 export const sessionCookieOptions = {
   httpOnly: true,
-  secure: env.isProduction,
-  // The admin app is deployed on a separate origin, so production needs None.
-  sameSite: env.isProduction ? 'none' : 'lax',
+  secure: isHttpsDeployment,
+  // The admin app is deployed on a separate origin, so HTTPS deployments need None.
+  sameSite: isHttpsDeployment ? 'none' : 'lax',
   path: '/',
   maxAge: env.sessionMaxAgeMs,
 };
@@ -344,8 +349,15 @@ export async function changePassword(adminId, { currentPassword, newPassword }, 
 /** Creates the first admin from environment values; never exposed as an endpoint. */
 export async function ensureSeedAdmin() {
   const email = env.admin.email.toLowerCase().trim();
-  const existing = await AdminModel.findOne({ email });
-  if (existing) return { created: false, id: String(existing._id) };
+  if (email) {
+    const existingByEmail = await AdminModel.findOne({ email });
+    if (existingByEmail) return { created: false, id: String(existingByEmail._id) };
+  }
+
+  const existingAny = await AdminModel.findOne().select('_id').lean();
+  if (existingAny) return { created: false, id: String(existingAny._id) };
+
+  assertValidSeedAdminCredentials(env.admin.email, env.admin.password);
 
   const passwordHash = await bcrypt.hash(env.admin.password, 12);
   const admin = await AdminModel.create({

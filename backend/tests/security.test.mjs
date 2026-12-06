@@ -14,6 +14,7 @@ process.env.NODE_ENV = 'development';
 process.env.MONGODB_URI = memory.getUri('future-xy');
 process.env.CLIENT_URL = 'http://localhost:5173';
 process.env.ADMIN_URL = 'http://localhost:5174';
+process.env.SITE_URL = 'http://localhost:5173';
 process.env.TRUST_PROXY = '1';
 process.env.PORT = '5100';
 process.env.SESSION_SECRET = 'test-session-secret-value-1234567890';
@@ -339,10 +340,43 @@ const crossSiteRead = await fetch(`${BASE}/admin/security/overview`, {
     'X-Forwarded-For': '203.0.113.10',
     Cookie: ownerCookie,
     'Sec-Fetch-Site': 'cross-site',
-    Origin: origin,
+    'Sec-Fetch-Mode': 'navigate',
+    Origin: 'http://evil.example',
   },
 });
 check('cross-site admin read is refused', crossSiteRead.status === 403, `status ${crossSiteRead.status}`);
+
+const allowedCrossSiteCorsRead = await fetch(`${BASE}/admin/security/overview`, {
+  headers: {
+    'X-Forwarded-For': '203.0.113.10',
+    Cookie: ownerCookie,
+    'Sec-Fetch-Site': 'cross-site',
+    'Sec-Fetch-Mode': 'cors',
+    Origin: origin,
+  },
+});
+check(
+  'allowlisted cross-site admin CORS read succeeds',
+  allowedCrossSiteCorsRead.status === 200,
+  `status ${allowedCrossSiteCorsRead.status}`,
+);
+
+const allowedCrossSiteCorsWrite = await fetch(`${BASE}/contacts`, {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+    'X-Forwarded-For': '203.0.113.10',
+    'Sec-Fetch-Site': 'cross-site',
+    'Sec-Fetch-Mode': 'cors',
+    Origin: 'http://localhost:5173',
+  },
+  body: JSON.stringify({}),
+});
+check(
+  'allowlisted cross-site CORS write reaches validation (not blocked by CSRF)',
+  allowedCrossSiteCorsWrite.status === 422,
+  `status ${allowedCrossSiteCorsWrite.status}`,
+);
 
 /* --------------------------------------------------------------- firewall */
 const traceStatus = await new Promise((resolve) => {

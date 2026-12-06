@@ -3,8 +3,6 @@ import { servicesSeed } from '../../db/seedData.js';
 import { ProductModel } from '../../models/Product.js';
 import { asyncHandler } from '../../utils/asyncHandler.js';
 
-const DEFAULT_SITE_URL = 'https://futurexy.com.et';
-
 function resolveProductionOrigin() {
   const candidates = [env.siteUrl, ...String(env.clientUrl ?? '').split(',')];
   for (const raw of candidates) {
@@ -29,7 +27,7 @@ function resolveProductionOrigin() {
       continue;
     }
   }
-  return DEFAULT_SITE_URL;
+  return new URL(env.siteUrl).origin;
 }
 
 const escapeXml = (value) =>

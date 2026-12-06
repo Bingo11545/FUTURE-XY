@@ -1,4 +1,5 @@
 import { SESSION_STORAGE_KEY, isAnalyticsOptedOut } from './consent.js';
+import { clientEnv } from '../config/env.js';
 
 /**
  * Lightweight first-party page-view tracker.
@@ -8,8 +9,8 @@ import { SESSION_STORAGE_KEY, isAnalyticsOptedOut } from './consent.js';
  * the first view of a session — the referring host are sent. Query strings,
  * form values and cookies are never included.
  */
-const API_BASE = `${import.meta.env.VITE_API_URL ?? ''}/api/v1`;
-const ALLOW_LOCALHOST = import.meta.env.VITE_ANALYTICS_DEV === 'true';
+const API_BASE = clientEnv.apiBaseUrl;
+const ALLOW_LOCALHOST = clientEnv.analyticsDev;
 const DUPLICATE_WINDOW_MS = 2500;
 
 const state = {
@@ -117,7 +118,7 @@ export function clearAnalyticsSession() {
 /** Development machines, loopback hosts, Do Not Track and owner opt-out. */
 export function isTrackingExcluded() {
   if (typeof window === 'undefined') return true;
-  if (import.meta.env.DEV && !ALLOW_LOCALHOST) return true;
+  if (clientEnv.isDev && !ALLOW_LOCALHOST) return true;
 
   const host = window.location.hostname;
   const isLocal =

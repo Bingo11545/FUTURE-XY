@@ -10,22 +10,13 @@ const repoRoot = path.resolve(backendRoot, '..');
 dotenv.config({ path: path.join(repoRoot, '.env') });
 dotenv.config({ path: path.join(backendRoot, '.env'), override: true });
 
-const nodeEnv = process.env.NODE_ENV ?? 'development';
+const VALID_NODE_ENVS = new Set(['development', 'production', 'test']);
+const nodeEnv = (process.env.NODE_ENV ?? 'development').trim();
+if (!VALID_NODE_ENVS.has(nodeEnv)) {
+  throw new Error(`[env] NODE_ENV must be one of development, production, test (got "${nodeEnv}")`);
+}
 const isProduction = nodeEnv === 'production';
 
-const required = (key, fallback) => {
-  const value = process.env[key] ?? fallback;
-  if (isProduction && (!value || value.trim() === '')) {
-    throw new Error(`[env] ${key} is required in production`);
-  }
-  return value ?? '';
-};
-
-/**
- * Values that appear in the repository or its documentation. They must never be
- * accepted in production: a known session secret makes every admin cookie
- * forgeable, which is a complete authentication bypass.
- */
 const KNOWN_WEAK_SECRETS = new Set([
   'dev-only-session-secret-change-me',
   'dev-only-cookie-secret-change-me',
@@ -48,32 +39,117 @@ const KNOWN_WEAK_PASSWORDS = new Set([
   'futurexy123',
 ]);
 
-function assertProductionSecret(name, value) {
-  if (!isProduction) return;
-  if (!value || value.trim() === '') {
-    throw new Error(`[env] ${name} is required in production`);
+function requireEnv(key) {
+  const value = String(process.env[key] ?? '').trim();
+  if (!value) {
+    throw new Error(
+      `[env] Missing required environment variable ${key}. Configure ${key} in your root .env file or hosting environment.`,
+    );
   }
+  return value;
+}
+
+function validateUrlList(key, rawValue) {
+  const parts = String(rawValue)
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
+
+  if (parts.length === 0) {
+    throw new Error(`[env] ${key} must contain at least one valid http:// or https:// URL`);
+  }
+
+  for (const item of parts) {
+    let parsed;
+    try {
+      parsed = new URL(item);
+    } catch {
+      throw new Error(`[env] ${key} contains an invalid URL: "${item}"`);
+    }
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      throw new Error(`[env] ${key} URL must use http:// or https:// (got "${item}")`);
+    }
+  }
+
+  return parts.join(',');
+}
+
+function validateSecret(key) {
+  const value = requireEnv(key);
   if (value.length < 32) {
-    throw new Error(`[env] ${name} must be at least 32 characters in production`);
+    throw new Error(`[env] ${key} must be at least 32 characters long`);
   }
-  if (KNOWN_WEAK_SECRETS.has(value.trim().toLowerCase())) {
-    throw new Error(`[env] ${name} still uses the documented placeholder value`);
+  if (KNOWN_WEAK_SECRETS.has(value.toLowerCase())) {
+    throw new Error(`[env] ${key} uses a documented placeholder value; generate a unique random secret`);
+  }
+  return value;
+}
+
+function validateTrustProxy() {
+  const raw = requireEnv('TRUST_PROXY');
+  if (!/^\d+$/.test(raw)) {
+    throw new Error(`[env] TRUST_PROXY must be a non-negative integer (got "${raw}")`);
+  }
+  const hops = Number.parseInt(raw, 10);
+  if (hops < 0 || hops > 10) {
+    throw new Error(`[env] TRUST_PROXY must be between 0 and 10 (got "${raw}")`);
+  }
+  return hops;
+}
+
+function validatePort(rawValue, key = 'PORT', defaultPort = 5000) {
+  const raw = String(rawValue ?? '').trim();
+  if (!raw) return defaultPort;
+  if (!/^\d+$/.test(raw)) {
+    throw new Error(`[env] ${key} must be a valid TCP port number (got "${raw}")`);
+  }
+  const port = Number.parseInt(raw, 10);
+  if (port < 1 || port > 65535) {
+    throw new Error(`[env] ${key} must be between 1 and 65535 (got "${raw}")`);
+  }
+  return port;
+}
+
+function validateMongoUri() {
+  const raw = String(process.env.MONGODB_URI ?? '').trim();
+  if (!raw) {
+    if (isProduction) {
+      throw new Error(
+        '[env] Missing required environment variable MONGODB_URI. Configure MONGODB_URI in your hosting environment for production.',
+      );
+    }
+    return '';
+  }
+  if (!/^mongodb(\+srv)?:\/\//i.test(raw)) {
+    throw new Error('[env] MONGODB_URI must start with mongodb:// or mongodb+srv://');
+  }
+  return raw;
+}
+
+export function assertValidSeedAdminCredentials(email, password) {
+  const cleanEmail = String(email ?? '').trim();
+  const cleanPassword = String(password ?? '');
+
+  if (!cleanEmail) {
+    throw new Error(
+      '[env] Missing required environment variable ADMIN_EMAIL for initial admin seeding.',
+    );
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+    throw new Error(`[env] ADMIN_EMAIL is not a valid email address: "${cleanEmail}"`);
+  }
+  if (!cleanPassword) {
+    throw new Error(
+      '[env] Missing required environment variable ADMIN_PASSWORD for initial admin seeding.',
+    );
+  }
+  if (cleanPassword.length < 12) {
+    throw new Error('[env] ADMIN_PASSWORD must be at least 12 characters long');
+  }
+  if (KNOWN_WEAK_PASSWORDS.has(cleanPassword.trim().toLowerCase())) {
+    throw new Error('[env] ADMIN_PASSWORD uses a known placeholder; set a real password');
   }
 }
-
-assertProductionSecret('SESSION_SECRET', required('SESSION_SECRET', 'dev-only-session-secret-change-me'));
-assertProductionSecret('COOKIE_SECRET', required('COOKIE_SECRET', 'dev-only-cookie-secret-change-me'));
-
-// A known or short seed password must never reach a production database.
-const seedPassword = process.env.ADMIN_PASSWORD ?? '';
-if (isProduction && seedPassword.length < 12) {
-  throw new Error('[env] ADMIN_PASSWORD must be at least 12 characters in production');
-}
-if (isProduction && KNOWN_WEAK_PASSWORDS.has(seedPassword.trim().toLowerCase())) {
-  throw new Error('[env] ADMIN_PASSWORD is a known placeholder; set a real password');
-}
-
-const trustProxyHops = Number.parseInt(process.env.TRUST_PROXY ?? '', 10);
 
 const bool = (value, fallback) => {
   if (value === undefined || value === '') return fallback;
@@ -86,36 +162,52 @@ const boundedInt = (value, fallback, min, max) => {
   return Math.min(max, Math.max(min, parsed));
 };
 
+const clientUrl = validateUrlList('CLIENT_URL', requireEnv('CLIENT_URL'));
+const adminUrl = validateUrlList('ADMIN_URL', requireEnv('ADMIN_URL'));
+const siteUrl = new URL(validateUrlList('SITE_URL', requireEnv('SITE_URL')).split(',')[0]).origin;
+const sessionSecret = validateSecret('SESSION_SECRET');
+const cookieSecret = validateSecret('COOKIE_SECRET');
+const trustProxy = validateTrustProxy();
+const mongoUri = validateMongoUri();
+const port = validatePort(process.env.PORT, 'PORT', 5000);
+
+const adminEmail = String(process.env.ADMIN_EMAIL ?? '').trim();
+const adminPassword = String(process.env.ADMIN_PASSWORD ?? '');
+if (adminEmail || adminPassword) {
+  if (isProduction) {
+    assertValidSeedAdminCredentials(adminEmail, adminPassword);
+  } else if (adminEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(adminEmail)) {
+    throw new Error(`[env] ADMIN_EMAIL is not a valid email address: "${adminEmail}"`);
+  }
+}
+
 export const env = {
   nodeEnv,
   isProduction,
-  // An empty PORT variable must not become port 0.
-  port: Number.parseInt(process.env.PORT ?? '', 10) || 5000,
-  // Reverse-proxy hops in front of Express (req.ip and rate-limit keys rely on it).
-  trustProxy: Number.isFinite(trustProxyHops) ? trustProxyHops : 1,
-  mongoUri: process.env.MONGODB_URI ?? '',
-  clientUrl: required('CLIENT_URL', 'http://localhost:5173'),
-  adminUrl: required('ADMIN_URL', 'http://localhost:5174'),
-  siteUrl: process.env.SITE_URL ?? 'https://futurexy.com.et',
-  sessionSecret: required('SESSION_SECRET', 'dev-only-session-secret-change-me'),
-  cookieSecret: required('COOKIE_SECRET', 'dev-only-cookie-secret-change-me'),
+  port,
+  trustProxy,
+  mongoUri,
+  clientUrl,
+  adminUrl,
+  siteUrl,
+  sessionSecret,
+  cookieSecret,
   admin: {
-    name: process.env.ADMIN_NAME ?? 'FUTURE XY Admin',
-    // Production must supply real values; development keeps the documented seed account.
-    email: required('ADMIN_EMAIL', isProduction ? '' : 'admin@future-xy.local'),
-    password: required('ADMIN_PASSWORD', isProduction ? '' : 'change-me-please'),
+    name: String(process.env.ADMIN_NAME ?? 'FUTURE XY Admin').trim() || 'FUTURE XY Admin',
+    email: adminEmail,
+    password: adminPassword,
   },
   email: {
-    host: process.env.EMAIL_HOST ?? '',
-    port: Number(process.env.EMAIL_PORT ?? 587),
-    user: process.env.EMAIL_USER ?? '',
-    password: process.env.EMAIL_PASSWORD ?? '',
-    to: process.env.EMAIL_TO ?? '',
+    host: String(process.env.EMAIL_HOST ?? '').trim(),
+    port: validatePort(process.env.EMAIL_PORT, 'EMAIL_PORT', 587),
+    user: String(process.env.EMAIL_USER ?? '').trim(),
+    password: String(process.env.EMAIL_PASSWORD ?? ''),
+    to: String(process.env.EMAIL_TO ?? '').trim(),
   },
   cloudinary: {
-    cloudName: process.env.CLOUDINARY_CLOUD_NAME ?? '',
-    apiKey: process.env.CLOUDINARY_API_KEY ?? '',
-    apiSecret: process.env.CLOUDINARY_API_SECRET ?? '',
+    cloudName: String(process.env.CLOUDINARY_CLOUD_NAME ?? '').trim(),
+    apiKey: String(process.env.CLOUDINARY_API_KEY ?? '').trim(),
+    apiSecret: String(process.env.CLOUDINARY_API_SECRET ?? ''),
   },
   sessionCookieName: 'fxy_session',
   sessionMaxAgeMs: 8 * 60 * 60 * 1000,
@@ -139,7 +231,7 @@ export const env = {
 };
 
 // A production database must not be reachable over a plaintext connection.
-if (isProduction && /^(mongodb):\/\//i.test(process.env.MONGODB_URI ?? '')) {
+if (isProduction && /^(mongodb):\/\//i.test(mongoUri)) {
   console.warn('[env] MONGODB_URI uses plain mongodb:// — use mongodb+srv:// or add tls=true');
 }
 
@@ -162,10 +254,10 @@ function expandOrigin(value) {
   }
 
   const hostname = url.hostname.replace(/^\[|\]$/g, '');
-  if (!LOOPBACK_HOSTS.has(hostname)) return [origin];
+  if (!LOOPBACK_HOSTS.has(hostname)) return [url.origin];
 
-  const port = url.port ? `:${url.port}` : '';
-  return [`${url.protocol}//localhost${port}`, `${url.protocol}//127.0.0.1${port}`];
+  const portSuffix = url.port ? `:${url.port}` : '';
+  return [`${url.protocol}//localhost${portSuffix}`, `${url.protocol}//127.0.0.1${portSuffix}`];
 }
 
 export const allowedOrigins = [

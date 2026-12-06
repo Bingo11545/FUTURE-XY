@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@futurexy/shared';
 import { useAuth } from '../../app/providers/AuthProvider.jsx';
+import { adminEnv } from '../../config/env.js';
 import logo from '../../assets/images/logo.png';
 
 const NAV_ITEMS = [
@@ -166,15 +167,17 @@ export function AdminLayout() {
         ))}
 
         <div className="sidebar__foot">
-          <a
-            className="sidebar__link"
-            href={import.meta.env.VITE_SITE_URL ?? 'http://localhost:5173'}
-            target="_blank"
-            rel="noreferrer"
-          >
-            <ExternalLink size={16} strokeWidth={1.75} aria-hidden="true" />
-            View website
-          </a>
+          {adminEnv.siteUrl ? (
+            <a
+              className="sidebar__link"
+              href={adminEnv.siteUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <ExternalLink size={16} strokeWidth={1.75} aria-hidden="true" />
+              View website
+            </a>
+          ) : null}
           <button type="button" className="sidebar__link" onClick={logout} style={{ width: '100%', background: 'none', cursor: 'pointer' }}>
             <LogOut size={16} strokeWidth={1.75} aria-hidden="true" />
             Sign out

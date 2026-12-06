@@ -1,4 +1,6 @@
-const BASE_URL = `${import.meta.env.VITE_API_URL ?? ''}/api/v1`;
+import { clientEnv } from '../config/env.js';
+
+const BASE_URL = clientEnv.apiBaseUrl;
 
 export class ApiClientError extends Error {
   constructor(message, { status = 0, errors = [] } = {}) {
