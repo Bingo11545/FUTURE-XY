@@ -8,7 +8,15 @@ export default defineConfig({
     {
       name: 'inject-bing-verification',
       transformIndexHtml(html) {
-        return html.replace(
+        // Remove any existing Bing verification meta tags (avoids duplicates)
+        // then inject exactly one at the very end of <head>, immediately
+        // before </head>, so it is the last element in <head> (Bing requires
+        // the meta tag to be at the end of <head>, followed by <body>).
+        const cleaned = html.replace(
+          /<meta\s+name=["']msvalidate\.01["']\s+content=["'][^"']*["']\s*\/?>\s*/gi,
+          ''
+        );
+        return cleaned.replace(
           '  </head>',
           '    <meta name="msvalidate.01" content="A907321A5DE425EA22C51F1B61A93A3C" />\n  </head>'
         );
