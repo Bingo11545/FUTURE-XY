@@ -80,6 +80,24 @@ export async function sendMail({ to, subject, html, text, headers = {}, replyTo 
     ? `"${env.email.fromName}" <${env.email.fromAddress}>`
     : env.email.fromName;
 
+  // Ensure the centralized footer is present in every outgoing email, even when
+  // a template did not include it explicitly. Templates that already include it
+  // are detected via the marker comment and are left untouched (no duplicates).
+  let finalHtml = html;
+  if (typeof finalHtml === 'string' && !finalHtml.includes('FUTURE_XY_EMAIL_FOOTER')) {
+    const footer = emailFooterHtml();
+    if (finalHtml.includes('</body>')) {
+      finalHtml = finalHtml.replace('</body>', `${footer}\n</body>`);
+    } else {
+      finalHtml = `${finalHtml}\n${footer}`;
+    }
+  }
+
+  let finalText = text;
+  if (typeof finalText === 'string' && !finalText.includes('FOLLOW US ON SOCIAL MEDIA')) {
+    finalText = `${finalText}\n${emailFooterText()}`;
+  }
+
   const maxAttempts = 3;
   let lastError = null;
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
@@ -88,8 +106,8 @@ export async function sendMail({ to, subject, html, text, headers = {}, replyTo 
         from,
         to,
         subject: safeSubject,
-        html,
-        text,
+        html: finalHtml,
+        text: finalText,
         headers,
         replyTo,
       });
@@ -127,7 +145,7 @@ function escapeHtml(value) {
 // ---------------------------------------------------------------------------
 
 const EMAIL_SOCIAL_LINKS = [
-  { key: 'facebook', label: 'Facebook', url: 'https://web.facebook.com/people/Futurexy/61596711419287/' },
+  { key: 'facebook', label: 'Facebook', url: 'https://www.facebook.com/people/Futurexy/61596711419287/' },
   { key: 'tiktok', label: 'TikTok', url: 'https://www.tiktok.com/@futurexy0' },
   { key: 'x', label: 'X (Twitter)', url: 'https://x.com/futurexy8t' },
   { key: 'telegramChannel', label: 'Telegram Channel', url: 'https://t.me/FUTUREXY0' },
@@ -164,6 +182,7 @@ export function emailFooterHtml() {
   }).join('');
 
   return `
+    <!-- FUTURE_XY_EMAIL_FOOTER -->
     <div style="margin-top:28px;padding-top:20px;border-top:1px solid rgba(34,197,94,0.22);">
       <p style="margin:0 0 12px;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#22c55e;font-weight:700;">FOLLOW US ON SOCIAL MEDIA</p>
       <div style="margin:0 0 18px;line-height:2;">${socialLinks}</div>
@@ -174,6 +193,7 @@ export function emailFooterHtml() {
         Website: <a href="${escapeHtml(EMAIL_CONTACT.website)}" style="color:#22c55e;text-decoration:none;">${escapeHtml(EMAIL_CONTACT.website)}</a><br />
         Email: <a href="mailto:${escapeHtml(EMAIL_CONTACT.email)}" style="color:#22c55e;text-decoration:none;">${escapeHtml(EMAIL_CONTACT.email)}</a>
       </p>
+      <p style="margin:16px 0 0;font-size:11px;color:#64748b;text-align:center;">&copy; FUTURE XY. All rights reserved.</p>
     </div>
   `;
 }
@@ -195,6 +215,8 @@ export function emailFooterText() {
     `WhatsApp: ${EMAIL_CONTACT.whatsapp}`,
     `Website: ${EMAIL_CONTACT.website}`,
     `Email: ${EMAIL_CONTACT.email}`,
+    '',
+    '(c) FUTURE XY. All rights reserved.',
   ].join('\n');
 }
 

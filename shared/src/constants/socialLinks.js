@@ -10,7 +10,7 @@ export const socialLinks = {
   whatsapp: 'https://wa.me/251935224855',
   tiktok: 'https://www.tiktok.com/@futurexy0',
   x: 'https://x.com/futurexy8t',
-  facebook: 'https://web.facebook.com/people/Futurexy/61596711419287/',
+  facebook: 'https://www.facebook.com/people/Futurexy/61596711419287/',
   linkedin: 'https://www.linkedin.com/company/futurexy01/',
 };
 
@@ -110,13 +110,23 @@ export function isValidHttpUrl(value) {
 export function mergeSocialLinks(stored) {
   if (!Array.isArray(stored) || stored.length === 0) return socialLinkDefaults;
 
+  // Normalize legacy unofficial URLs (e.g. web.facebook.com) to the official ones.
+  const normalizeUrl = (key, url) => {
+    const value = String(url ?? '').trim();
+    if (!value) return fallback.url;
+    if (key === 'facebook' && /web\.facebook\.com\/people\/Futurexy/i.test(value)) {
+      return 'https://www.facebook.com/people/Futurexy/61596711419287/';
+    }
+    return value;
+  };
+
   return socialLinkDefaults.map((fallback) => {
     const match = stored.find((item) => item?.key === fallback.key);
     if (!match) return fallback;
     return {
       ...fallback,
       label: match.label || fallback.label,
-      url: match.url || fallback.url,
+      url: normalizeUrl(fallback.key, match.url) || fallback.url,
       enabled: match.enabled !== false,
       showOnSite: match.showOnSite !== false,
       order: Number.isFinite(match.order) ? match.order : fallback.order,

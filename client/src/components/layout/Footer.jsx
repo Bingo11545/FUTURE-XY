@@ -22,9 +22,8 @@ export function Footer() {
   const { settings, contact, socialLinks } = useSiteSettings();
   const { openPreferences } = useCookieConsent();
 
-  const profiles = socialLinks.filter(
-    (link) => !['telegramContact', 'whatsapp', 'telegramGroup', 'telegramChannel'].includes(link.key),
-  );
+  const SOCIAL_KEYS = ['facebook', 'tiktok', 'x', 'linkedin', 'telegramChannel', 'telegramGroup'];
+  const socialProfiles = socialLinks.filter((link) => SOCIAL_KEYS.includes(link.key));
 
   return (
     <footer className="footer">
@@ -33,11 +32,6 @@ export function Footer() {
           <div className="footer__brand">
             <img className="brand__logo brand__logo--footer" src={logo} alt="FUTURE XY" />
             <p className="footer__brand-text">{settings?.description ?? APP_DESCRIPTION}</p>
-            {profiles.length ? (
-              <div style={{ marginTop: 16 }}>
-                <SocialLinks links={profiles} />
-              </div>
-            ) : null}
           </div>
 
           <div>
@@ -60,6 +54,11 @@ export function Footer() {
                 </li>
               ))}
             </ul>
+          </div>
+
+          <div>
+            <h2 className="footer__title">Follow Us on Social Media</h2>
+            {socialProfiles.length ? <SocialLinks links={socialProfiles} showLabels /> : null}
           </div>
 
           <div>
@@ -86,20 +85,24 @@ export function Footer() {
               className="contact-icons--compact"
             />
 
-            {contact.email || contact.phone ? (
-              <ul className="footer__links" style={{ marginTop: 14 }}>
-                {contact.email ? (
-                  <li>
-                    <a href={`mailto:${contact.email}`}>{contact.email}</a>
-                  </li>
-                ) : null}
-                {contact.phone ? (
-                  <li>
-                    <a href={`tel:${contact.phone.replace(/\s+/g, '')}`}>{contact.phone}</a>
-                  </li>
-                ) : null}
-              </ul>
-            ) : null}
+            <ul className="footer__links" style={{ marginTop: 14 }}>
+              <li>
+                <a href="https://futurexy.com.et" target="_blank" rel="noopener noreferrer">https://futurexy.com.et</a>
+              </li>
+              {contact.email ? (
+                <li>
+                  <a href={`mailto:${contact.email}`}>{contact.email}</a>
+                </li>
+              ) : null}
+              {contact.phone ? (
+                <li>
+                  <a href={`tel:${contact.phone.replace(/\s+/g, '')}`}>{contact.phone}</a>
+                </li>
+              ) : null}
+              <li>
+                <a href="https://wa.me/251935224855" target="_blank" rel="noopener noreferrer">https://wa.me/251935224855</a>
+              </li>
+            </ul>
           </div>
         </div>
 

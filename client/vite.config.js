@@ -16,6 +16,9 @@ export default defineConfig({
           /<meta\s+name=["']msvalidate\.01["']\s+content=["'][^"']*["']\s*\/?>\s*/gi,
           ''
         );
+        // Place the meta tag at the very end of <head>, immediately before
+        // </head> and <body> (Bing requires it in <head> before <body>; placing
+        // scripts after it caused Bing to report "Body tag not found").
         return cleaned.replace(
           '  </head>',
           '    <meta name="msvalidate.01" content="A907321A5DE425EA22C51F1B61A93A3C" />\n  </head>'
