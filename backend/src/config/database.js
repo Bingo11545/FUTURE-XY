@@ -29,7 +29,12 @@ export async function connectDatabase() {
   // middleware and list filters only accept plain strings, so operator
   // injection cannot reach a query (sanitizeFilter would also rewrite our own
   // legitimate $in/$gt filters).
-  await mongoose.connect(uri, { dbName: 'future-xy', serverSelectionTimeoutMS: 10000 });
+  await mongoose.connect(uri, {
+    dbName: 'future-xy',
+    serverSelectionTimeoutMS: 10000,
+    connectTimeoutMS: 10000,
+    socketTimeoutMS: 45000,
+  });
   console.log(`[db] connected (${isInMemoryDatabase() ? 'in-memory' : 'mongodb'})`);
 }
 

@@ -24,6 +24,16 @@ export function HomePage() {
   usePageMeta({
     description:
       'FUTURE XY builds websites, SEO, advertising and automation, and provides purchasing assistance for supported digital products and subscriptions.',
+    keywords: [
+      'FUTURE XY',
+      'website development',
+      'SEO services',
+      'digital marketing',
+      'Telegram bot development',
+      'PWA development',
+      'digital products',
+    ],
+    canonicalPath: '/',
   });
 
   const { data: products, loading: productsLoading } = useApi(() => productService.featured(), []);

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Generates `client/public/sitemap.xml` and `client/public/robots.txt` before build
- * and on demand (`npm run sitemap -w client`).
+ * Generates `client/public/sitemap.xml` (plus split `sitemap-*.xml` files when
+ * scaling past `SITEMAP_INDEX_THRESHOLD`) and `client/public/robots.txt`.
  *
  * Sources of truth:
  * - Static public routes matching `client/src/app/router.jsx`
@@ -10,12 +10,14 @@
  * - Published digital products from `GET /products` (falls back to seeded catalog)
  *
  * Environment:
- *   SITE_URL / VITE_SITE_URL  Canonical HTTPS origin (or VERCEL_PROJECT_PRODUCTION_URL on Vercel)
- *   PRODUCTS_API / VITE_API_URL  Backend API origin for published products
+ *   SITE_URL / VITE_SITE_URL       Canonical HTTPS origin (or VERCEL_PROJECT_PRODUCTION_URL on Vercel)
+ *   PRODUCTS_API / VITE_API_URL    Backend API origin for published products
+ *   SITEMAP_INDEX_THRESHOLD        URL threshold for switching to sitemap index (default 1000)
+ *   SITEMAP_MODE                   Set "index" to force <sitemapindex> output
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
-import { writeFile } from 'node:fs/promises';
+import { readdir, unlink, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 import { services } from '../src/data/services.js';
@@ -23,6 +25,7 @@ import { projects } from '../src/data/projects.js';
 
 const MAX_SITEMAP_URLS = 50_000;
 const MAX_SITEMAP_BYTES = 50 * 1024 * 1024;
+const DEFAULT_INDEX_THRESHOLD = 1000;
 const BLOCKED_PREFIXES = ['/admin', '/dashboard', '/api', '/login', '/register', '/private', '/auth', '/404'];
 
 const publicDir = fileURLToPath(new URL('../public/', import.meta.url));
@@ -106,7 +109,7 @@ function resolveApiUrl() {
   return '';
 }
 
-function gitLastMod(relativePath, fallbackDate) {
+function gitLastMod(relativePath) {
   try {
     const out = execFileSync('git', ['log', '-1', '--format=%cs', '--', relativePath], {
       cwd: repoRoot,
@@ -117,7 +120,7 @@ function gitLastMod(relativePath, fallbackDate) {
   } catch {
     /* git history unavailable */
   }
-  return fallbackDate;
+  return '';
 }
 
 function normalizePath(rawPath) {
@@ -130,14 +133,14 @@ function isBlockedPath(pathname) {
   return BLOCKED_PREFIXES.some((prefix) => lower === prefix || lower.startsWith(`${prefix}/`));
 }
 
-function formatDate(value, fallbackDate) {
-  if (!value) return fallbackDate;
+function formatDate(value) {
+  if (!value) return '';
   const iso = new Date(value);
-  if (Number.isNaN(iso.getTime())) return fallbackDate;
+  if (Number.isNaN(iso.getTime())) return '';
   return iso.toISOString().slice(0, 10);
 }
 
-async function publishedProducts(fallbackDate) {
+async function publishedProducts(seedModDate) {
   const apiUrl = resolveApiUrl();
   if (apiUrl) {
     try {
@@ -157,7 +160,7 @@ async function publishedProducts(fallbackDate) {
         items.push(
           ...batch.map((product) => ({
             slug: String(product.slug).trim(),
-            lastmod: formatDate(product.updatedAt, fallbackDate),
+            lastmod: formatDate(product.updatedAt),
           })),
         );
         totalPages = payload.pagination?.totalPages ?? 1;
@@ -181,7 +184,7 @@ async function publishedProducts(fallbackDate) {
     .filter((product) => product?.slug && (product.status === undefined || product.status === 'published'))
     .map((product) => ({
       slug: product.slug,
-      lastmod: fallbackDate,
+      lastmod: seedModDate,
     }));
 }
 
@@ -192,6 +195,57 @@ const escapeXml = (value) =>
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&apos;');
+
+function renderUrlSet(siteUrl, entries) {
+  if (entries.length > MAX_SITEMAP_URLS) {
+    throw new Error(`Sitemap exceeds Google limit of ${MAX_SITEMAP_URLS} URLs (${entries.length})`);
+  }
+
+  const body = entries
+    .map((entry) => {
+      const lines = [`  <url>`, `    <loc>${escapeXml(`${siteUrl}${entry.path}`)}</loc>`];
+      if (entry.lastmod) lines.push(`    <lastmod>${entry.lastmod}</lastmod>`);
+      if (entry.changefreq) lines.push(`    <changefreq>${entry.changefreq}</changefreq>`);
+      if (entry.priority) lines.push(`    <priority>${entry.priority}</priority>`);
+      lines.push(`  </url>`);
+      return lines.join('\n');
+    })
+    .join('\n');
+
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${body}
+</urlset>
+`;
+
+  if (Buffer.byteLength(xml, 'utf8') >= MAX_SITEMAP_BYTES) {
+    throw new Error('Sitemap exceeds Google 50 MB uncompressed limit');
+  }
+
+  return xml;
+}
+
+function renderSitemapIndex(siteUrl, sections) {
+  const body = sections
+    .map((section) => {
+      const latest = section.entries
+        .map((entry) => entry.lastmod)
+        .filter(Boolean)
+        .sort()
+        .at(-1);
+      const lines = [`  <sitemap>`, `    <loc>${escapeXml(`${siteUrl}/${section.filename}`)}</loc>`];
+      if (latest) lines.push(`    <lastmod>${latest}</lastmod>`);
+      lines.push(`  </sitemap>`);
+      return lines.join('\n');
+    })
+    .join('\n');
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${body}
+</sitemapindex>
+`;
+}
 
 export function buildRobotsTxt(siteUrl) {
   return `# FUTURE XY — Crawling rules for ${siteUrl}
@@ -208,16 +262,35 @@ Sitemap: ${siteUrl}/sitemap.xml
 `;
 }
 
+async function writeIfChanged(filePath, content) {
+  if (existsSync(filePath)) {
+    const previous = readFileSync(filePath, 'utf8');
+    if (previous === content) return false;
+  }
+  await writeFile(filePath, content, 'utf8');
+  return true;
+}
+
+async function removeStaleSplitSitemaps(keepFilenames = new Set()) {
+  const files = await readdir(publicDir);
+  for (const name of files) {
+    if (/^sitemap-[a-z0-9-]+\.xml$/i.test(name) && !keepFilenames.has(name)) {
+      await unlink(`${publicDir}${name}`);
+    }
+  }
+}
+
 export async function generateSitemapAndRobots() {
   const siteUrl = resolveSiteUrl();
-  const today = new Date().toISOString().slice(0, 10);
 
-  const pagesMod = gitLastMod('client/src/pages', today);
-  const servicesMod = gitLastMod('client/src/data/services.js', today);
-  const projectsMod = gitLastMod('client/src/data/projects.js', today);
-  const productsSeedMod = gitLastMod('backend/src/db/seedData.js', today);
+  const pagesMod = gitLastMod('client/src/pages');
+  const servicesMod = gitLastMod('client/src/data/services.js');
+  const projectsMod = gitLastMod('client/src/data/projects.js');
+  const productsSeedMod = gitLastMod('backend/src/db/seedData.js');
 
-  const staticRoutes = [
+  const productEntries = await publishedProducts(productsSeedMod);
+
+  const pageEntries = [
     { path: '/', lastmod: pagesMod, changefreq: 'weekly', priority: '1.0' },
     { path: '/services', lastmod: servicesMod, changefreq: 'weekly', priority: '0.9' },
     { path: '/projects', lastmod: projectsMod, changefreq: 'monthly', priority: '0.9' },
@@ -229,76 +302,80 @@ export async function generateSitemapAndRobots() {
     { path: '/terms', lastmod: pagesMod, changefreq: 'yearly', priority: '0.3' },
   ];
 
-  const productEntries = await publishedProducts(productsSeedMod);
-
-  const rawUrls = [
-    ...staticRoutes,
-    ...services
-      .filter((service) => service?.slug && service.available !== false)
-      .map((service) => ({
-        path: `/services/${service.slug}`,
-        lastmod: servicesMod,
-        changefreq: 'monthly',
-        priority: '0.8',
-      })),
-    ...projects
-      .filter((project) => project?.slug)
-      .map((project) => ({
-        path: `/projects/${project.slug}`,
-        lastmod: projectsMod,
-        changefreq: 'monthly',
-        priority: '0.8',
-      })),
-    ...productEntries.map((product) => ({
-      path: `/products/${product.slug}`,
-      lastmod: product.lastmod,
-      changefreq: 'weekly',
+  const serviceEntries = services
+    .filter((service) => service?.slug && service.available !== false)
+    .map((service) => ({
+      path: `/services/${service.slug}`,
+      lastmod: servicesMod,
+      changefreq: 'monthly',
       priority: '0.8',
-    })),
-  ];
+    }));
+
+  const portfolioEntries = projects
+    .filter((project) => project?.slug)
+    .map((project) => ({
+      path: `/projects/${project.slug}`,
+      lastmod: projectsMod,
+      changefreq: 'monthly',
+      priority: '0.8',
+    }));
+
+  const productUrlEntries = productEntries.map((product) => ({
+    path: `/products/${product.slug}`,
+    lastmod: product.lastmod,
+    changefreq: 'weekly',
+    priority: '0.8',
+  }));
 
   const seen = new Set();
-  const entries = rawUrls
-    .map((entry) => ({ ...entry, path: normalizePath(entry.path) }))
-    .filter((entry) => {
-      if (isBlockedPath(entry.path)) return false;
-      if (seen.has(entry.path)) return false;
-      seen.add(entry.path);
-      return true;
-    });
+  const cleanSection = (items) =>
+    items
+      .map((entry) => ({ ...entry, path: normalizePath(entry.path) }))
+      .filter((entry) => {
+        if (isBlockedPath(entry.path)) return false;
+        if (seen.has(entry.path)) return false;
+        seen.add(entry.path);
+        return true;
+      });
 
-  if (entries.length > MAX_SITEMAP_URLS) {
-    throw new Error(`Sitemap exceeds Google limit of ${MAX_SITEMAP_URLS} URLs (${entries.length})`);
+  const sections = [
+    { filename: 'sitemap-pages.xml', entries: cleanSection(pageEntries) },
+    { filename: 'sitemap-services.xml', entries: cleanSection(serviceEntries) },
+    { filename: 'sitemap-products.xml', entries: cleanSection(productUrlEntries) },
+    { filename: 'sitemap-portfolio.xml', entries: cleanSection(portfolioEntries) },
+  ].filter((section) => section.entries.length > 0);
+
+  const allEntries = sections.flatMap((section) => section.entries);
+  const threshold = Number.parseInt(readEnvValue('SITEMAP_INDEX_THRESHOLD'), 10) || DEFAULT_INDEX_THRESHOLD;
+  const forceIndex = readEnvValue('SITEMAP_MODE').trim().toLowerCase() === 'index';
+  const useIndex = forceIndex || allEntries.length > threshold;
+
+  let changedFiles = 0;
+
+  if (useIndex) {
+    const keep = new Set(sections.map((section) => section.filename));
+    await removeStaleSplitSitemaps(keep);
+    for (const section of sections) {
+      if (await writeIfChanged(`${publicDir}${section.filename}`, renderUrlSet(siteUrl, section.entries))) {
+        changedFiles += 1;
+      }
+    }
+    if (await writeIfChanged(`${publicDir}sitemap.xml`, renderSitemapIndex(siteUrl, sections))) {
+      changedFiles += 1;
+    }
+  } else {
+    await removeStaleSplitSitemaps();
+    if (await writeIfChanged(`${publicDir}sitemap.xml`, renderUrlSet(siteUrl, allEntries))) {
+      changedFiles += 1;
+    }
   }
 
-  const body = entries
-    .map(
-      (entry) => `  <url>
-    <loc>${escapeXml(`${siteUrl}${entry.path}`)}</loc>
-    <lastmod>${entry.lastmod}</lastmod>
-    <changefreq>${entry.changefreq}</changefreq>
-    <priority>${entry.priority}</priority>
-  </url>`,
-    )
-    .join('\n');
-
-  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${body}
-</urlset>
-`;
-
-  if (Buffer.byteLength(sitemap, 'utf8') >= MAX_SITEMAP_BYTES) {
-    throw new Error('Sitemap exceeds Google 50 MB uncompressed limit');
+  if (await writeIfChanged(`${publicDir}robots.txt`, buildRobotsTxt(siteUrl))) {
+    changedFiles += 1;
   }
-
-  const robots = buildRobotsTxt(siteUrl);
-
-  await writeFile(`${publicDir}sitemap.xml`, sitemap, 'utf8');
-  await writeFile(`${publicDir}robots.txt`, robots, 'utf8');
 
   console.log(
-    `[sitemap] wrote ${entries.length} URLs (${services.length} services, ${projects.length} projects, ${productEntries.length} products) for ${siteUrl}`,
+    `[sitemap] ${allEntries.length} URLs (${serviceEntries.length} services, ${portfolioEntries.length} projects, ${productUrlEntries.length} products) for ${siteUrl}${useIndex ? ' [index]' : ''} — ${changedFiles} file(s) updated`,
   );
 }
 

@@ -9,6 +9,10 @@ export function TermsPage() {
     title: 'Terms of Service',
     description:
       'The terms that apply when you use the FUTURE XY website, order a digital service or buy a digital product.',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'Terms of Service', path: '/terms' },
+    ],
   });
 
   const { contact } = useSiteSettings();

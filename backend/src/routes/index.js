@@ -39,6 +39,19 @@ apiRouter.get(
   ),
 );
 
+apiRouter.get(
+  '/ready',
+  asyncHandler(async (_req, res) => {
+    const ready = databaseState() === 'connected';
+    res.status(ready ? 200 : 503).json({
+      success: ready,
+      message: ready ? 'ready' : 'database not connected',
+      data: { status: ready ? 'ready' : 'not_ready', database: databaseState(), uptime: Math.round(process.uptime()) },
+      pagination: null,
+    });
+  }),
+);
+
 apiRouter.use('/auth', authRouter);
 apiRouter.use('/services', serviceRouter);
 apiRouter.use('/products', productRouter);

@@ -18,6 +18,8 @@ import {
   PRODUCT_AVAILABILITY_MAP,
 } from '@futurexy/shared';
 import { productService, orderService } from '../services/productService.js';
+import { clientEnv } from '../config/env.js';
+import { productNode } from '../seo/structuredData.js';
 import { useApi } from '../hooks/useApi.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { ProductGlyph } from '../components/cards/ProductGlyph.jsx';
@@ -49,10 +51,22 @@ export function ProductDetailsPage() {
     setReference('');
   }, [slug]);
 
+  const productUrl = product && clientEnv.siteUrl ? `${clientEnv.siteUrl}/products/${product.slug}` : '';
+
   usePageMeta({
     title: product?.seoTitle || product?.name || 'Digital product',
     description: product?.seoDescription || product?.shortDescription || '',
+    keywords: product ? [product.name, product.category, 'FUTURE XY'] : undefined,
+    image: product?.image || undefined,
     noindex: Boolean(!loading && (error || !product)),
+    breadcrumbs: product
+      ? [
+          { name: 'Home', path: '/' },
+          { name: 'Digital Products', path: '/products' },
+          { name: product.name, path: `/products/${product.slug}` },
+        ]
+      : undefined,
+    structuredData: product ? productNode(clientEnv.siteUrl, product, productUrl) : null,
   });
 
   if (loading) return <div className="container" style={{ paddingBlock: 80 }}><Spinner label="Loading product…" /></div>;

@@ -4,6 +4,7 @@ import cors from 'cors';
 import compression from 'compression';
 import cookieParser from 'cookie-parser';
 import { env } from './config/env.js';
+import { databaseState } from './config/database.js';
 import { corsOptions, rejectDisallowedOrigins } from './config/cors.js';
 import { API_PREFIX } from '@futurexy/shared/server';
 import { apiLimiter } from './middleware/rateLimiter.js';
@@ -91,6 +92,30 @@ export function createApp() {
       pagination: null,
     });
   });
+
+  // Platform-friendly liveness/readiness probes. /health stays cheap and never
+  // depends on the database; /ready reports 503 until MongoDB is connected.
+  const sendHealth = (_req, res) => {
+    res.status(200).json({
+      success: true,
+      message: 'FUTURE XY API is running',
+      data: { status: 'ok', database: databaseState(), uptime: Math.round(process.uptime()) },
+      pagination: null,
+    });
+  };
+  const sendReady = (_req, res) => {
+    const ready = databaseState() === 'connected';
+    res.status(ready ? 200 : 503).json({
+      success: ready,
+      message: ready ? 'ready' : 'database not connected',
+      data: { status: ready ? 'ready' : 'not_ready', database: databaseState(), uptime: Math.round(process.uptime()) },
+      pagination: null,
+    });
+  };
+  app.get('/health', sendHealth);
+  app.get('/healthz', sendHealth);
+  app.get('/ready', sendReady);
+  app.get('/readyz', sendReady);
 
   app.use(API_PREFIX, apiLimiter, apiRouter);
   app.use(`${API_PREFIX}/admin`, apiLimiter, adminRouter);

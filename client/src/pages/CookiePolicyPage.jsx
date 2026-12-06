@@ -8,6 +8,10 @@ export function CookiePolicyPage() {
     title: 'Cookie Policy',
     description:
       'The cookies and browser storage FUTURE XY uses, what each category does, how long it lasts, and how to change your consent.',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'Cookie Policy', path: '/cookie-policy' },
+    ],
   });
 
   const { config, openPreferences } = useCookieConsent();

@@ -22,6 +22,11 @@ export function AboutPage() {
     title: 'About',
     description:
       'FUTURE XY is a digital services studio building websites, search visibility, advertising and automation for growing businesses.',
+    pageType: 'AboutPage',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'About', path: '/about' },
+    ],
   });
 
   return (

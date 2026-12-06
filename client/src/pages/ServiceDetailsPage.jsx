@@ -1,6 +1,8 @@
 import { Link, useParams } from 'react-router-dom';
 import { Badge, SocialLinks, SupportButtons } from '@futurexy/shared';
 import { getRelatedServices, getServiceBySlug } from '../data/services.js';
+import { clientEnv } from '../config/env.js';
+import { serviceNode } from '../seo/structuredData.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { useSiteSettings } from '../app/providers/SettingsProvider.jsx';
 import { ServiceCard } from '../components/cards/ServiceCard.jsx';
@@ -11,11 +13,21 @@ export function ServiceDetailsPage() {
   const related = getRelatedServices(slug);
   const { socialLinks } = useSiteSettings();
 
+  const serviceUrl = service && clientEnv.siteUrl ? `${clientEnv.siteUrl}/services/${service.slug}` : '';
+
   usePageMeta({
     title: service?.seoTitle ?? 'Service not found',
     description: service?.seoDescription ?? '',
     keywords: service?.keywords,
     noindex: !service,
+    breadcrumbs: service
+      ? [
+          { name: 'Home', path: '/' },
+          { name: 'Digital Services', path: '/services' },
+          { name: service.title, path: `/services/${service.slug}` },
+        ]
+      : undefined,
+    structuredData: service ? serviceNode(clientEnv.siteUrl, service, serviceUrl) : null,
   });
 
   if (!service) {

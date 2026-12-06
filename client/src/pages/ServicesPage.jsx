@@ -10,6 +10,21 @@ export function ServicesPage() {
     title: 'Digital Services',
     description:
       'Web development, maintenance, PWAs, mobile apps, Chrome extensions, Electron desktop applications, SEO, digital marketing, Google Business Profile, Google Ads, Telegram bots and social media boosts from FUTURE XY.',
+    keywords: [
+      'FUTURE XY digital services',
+      'website development',
+      'SEO',
+      'local SEO',
+      'GEO',
+      'PWA development',
+      'digital marketing',
+      'Telegram bots',
+    ],
+    pageType: 'CollectionPage',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'Digital Services', path: '/services' },
+    ],
   });
 
   const [category, setCategory] = useState('All');

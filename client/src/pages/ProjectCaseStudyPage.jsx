@@ -12,6 +12,8 @@ import {
 } from 'lucide-react';
 import { SupportButtons } from '@futurexy/shared';
 import { getProjectBySlug, projects } from '../data/projects.js';
+import { clientEnv } from '../config/env.js';
+import { projectNode } from '../seo/structuredData.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { Reveal } from '../components/fx/Reveal.jsx';
 
@@ -36,13 +38,24 @@ export function ProjectCaseStudyPage() {
   const { slug } = useParams();
   const project = getProjectBySlug(slug);
 
+  const projectUrl = project && clientEnv.siteUrl ? `${clientEnv.siteUrl}/projects/${project.slug}` : '';
+
   usePageMeta({
     title: project ? `${project.name} Case Study` : 'Project not found',
     description: project?.summary,
     keywords: project
       ? [`${project.name} case study`, 'FUTURE XY project', project.category, 'web development case study']
       : undefined,
+    image: project?.image || undefined,
     noindex: !project,
+    breadcrumbs: project
+      ? [
+          { name: 'Home', path: '/' },
+          { name: 'Projects', path: '/projects' },
+          { name: project.name, path: `/projects/${project.slug}` },
+        ]
+      : undefined,
+    structuredData: project ? projectNode(clientEnv.siteUrl, project, projectUrl) : null,
   });
 
   if (!project) {

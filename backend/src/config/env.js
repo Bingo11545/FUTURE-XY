@@ -92,7 +92,11 @@ function validateSecret(key, fallbackKey) {
 }
 
 function validateTrustProxy() {
-  const raw = requireEnv('TRUST_PROXY');
+  const raw = String(process.env.TRUST_PROXY ?? '').trim();
+  if (!raw) {
+    // Hosting platforms sit behind a reverse proxy; default to one hop.
+    return 1;
+  }
   if (!/^\d+$/.test(raw)) {
     throw new Error(`[env] TRUST_PROXY must be a non-negative integer (got "${raw}")`);
   }

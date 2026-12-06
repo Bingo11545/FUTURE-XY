@@ -14,6 +14,7 @@
     "client": "npm run dev -w client",
     "admin": "npm run dev -w admin",
     "backend": "npm run dev -w backend",
+    "start": "npm run start -w backend",
     "build": "npm run build -w client && npm run build -w admin",
     "seed": "npm run seed -w backend",
     "test:security": "npm run test:security -w backend"

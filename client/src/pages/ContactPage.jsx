@@ -21,6 +21,11 @@ export function ContactPage() {
     title: 'Contact',
     description:
       'Tell FUTURE XY about your website, marketing or automation project. We reply within one business day.',
+    pageType: 'ContactPage',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'Contact', path: '/contact' },
+    ],
   });
 
   const [values, setValues] = useState(contactDefaults);

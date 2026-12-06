@@ -11,6 +11,13 @@ import { ensureSecuritySettings } from './security/settings.js';
 import { refreshBlockCache } from './security/blocks.js';
 
 async function start() {
+  console.log(
+    `[api] starting (node ${process.version}, env ${env.nodeEnv}, port ${env.port})`,
+  );
+  console.log(
+    `[api] env presence: MONGODB_URI=${Boolean(env.mongoUri)} CLIENT_URL=${Boolean(env.clientUrl)} ADMIN_URL=${Boolean(env.adminUrl)} SESSION_SECRET=set COOKIE_SECRET=set TRUST_PROXY=${env.trustProxy}`,
+  );
+
   await connectDatabase();
 
   // Seed the admin and initial content in development, or when the database is
@@ -37,7 +44,12 @@ async function start() {
     Boolean(process.env.HOST) ||
     !isLocalOrigin(env.clientUrl) ||
     !isLocalOrigin(env.adminUrl);
-  const host = process.env.HOST || (isHosted ? '0.0.0.0' : '127.0.0.1');
+  // Hosting platforms (AletCloud and similar) inject PORT and expect the process
+  // to listen on 0.0.0.0. Honour an explicit HOST, otherwise bind to all
+  // interfaces whenever we are hosted or running in production.
+  const host =
+    process.env.HOST ||
+    (env.isProduction || isHosted || Boolean(process.env.PORT) ? '0.0.0.0' : '127.0.0.1');
 
   const server = app.listen(env.port, host, () => {
     console.log(`[api] http://${host}:${env.port}${'/api/v1'} (${env.nodeEnv})`);
@@ -64,6 +76,9 @@ async function start() {
 }
 
 start().catch((error) => {
-  console.error('[api] failed to start:', error);
+  console.error('[api] failed to start:', error?.stack || error);
+  console.error(
+    '[api] hint: verify NODE_ENV, PORT, MONGODB_URI, CLIENT_URL, ADMIN_URL, SESSION_SECRET, COOKIE_SECRET and TRUST_PROXY in the hosting environment',
+  );
   process.exit(1);
 });

@@ -10,6 +10,10 @@ export function PrivacyPolicyPage() {
     title: 'Privacy Policy',
     description:
       'What FUTURE XY collects when you visit this website, including visitor analytics, IP address handling, cookies and your privacy rights.',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'Privacy Policy', path: '/privacy-policy' },
+    ],
   });
 
   const { contact, socialLinks } = useSiteSettings();

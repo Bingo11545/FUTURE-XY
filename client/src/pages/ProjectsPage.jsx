@@ -19,6 +19,11 @@ export function ProjectsPage() {
       'SEO case study',
       'PWA development',
     ],
+    pageType: 'CollectionPage',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'Projects', path: '/projects' },
+    ],
   });
 
   return (

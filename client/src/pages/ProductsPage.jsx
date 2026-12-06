@@ -50,6 +50,18 @@ export function ProductsPage() {
     title: 'Digital Products & Subscriptions',
     description:
       'Telegram Premium, Telegram Stars, TikTok Coins and internet bundles purchased for you by FUTURE XY. Order assistance on Telegram.',
+    keywords: [
+      'digital products',
+      'Telegram Premium',
+      'Telegram Stars',
+      'TikTok Coins',
+      'FUTURE XY products',
+    ],
+    pageType: 'CollectionPage',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'Digital Products', path: '/products' },
+    ],
   });
 
   const [category, setCategory] = useState('All');

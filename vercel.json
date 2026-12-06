@@ -5,7 +5,7 @@
   "outputDirectory": "client/dist",
   "rewrites": [
     {
-      "source": "/((?!api/|sitemap\\.xml$|robots\\.txt$).*)",
+      "source": "/((?!api/|sitemap(?:-[a-z0-9-]+)?\\.xml$|robots\\.txt$).*)",
       "destination": "/index.html"
     }
   ],
@@ -29,7 +29,7 @@
       ]
     },
     {
-      "source": "/sitemap.xml",
+      "source": "/sitemap:suffix(.*)\\.xml",
       "headers": [
         { "key": "Content-Type", "value": "application/xml; charset=utf-8" },
         { "key": "Cache-Control", "value": "public, max-age=3600, s-maxage=3600" }

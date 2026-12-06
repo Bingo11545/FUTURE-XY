@@ -61,9 +61,27 @@ async function loadCatalogSlugs() {
   return { serviceSlugs, projectSlugs };
 }
 
+function renderUrlSet(siteUrl, entries) {
+  const body = entries
+    .map((entry) => {
+      const lines = [`  <url>`, `    <loc>${escapeXml(`${siteUrl}${entry.path}`)}</loc>`];
+      if (entry.lastmod) lines.push(`    <lastmod>${entry.lastmod}</lastmod>`);
+      if (entry.changefreq) lines.push(`    <changefreq>${entry.changefreq}</changefreq>`);
+      if (entry.priority) lines.push(`    <priority>${entry.priority}</priority>`);
+      lines.push(`  </url>`);
+      return lines.join('\n');
+    })
+    .join('\n');
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${body}
+</urlset>
+`;
+}
+
 export const getDynamicSitemap = asyncHandler(async (_req, res) => {
   const siteUrl = resolveProductionOrigin();
-  const today = new Date().toISOString().slice(0, 10);
 
   const [{ serviceSlugs, projectSlugs }, products] = await Promise.all([
     loadCatalogSlugs(),
@@ -74,24 +92,22 @@ export const getDynamicSitemap = asyncHandler(async (_req, res) => {
   ]);
 
   const urls = [
-    { path: '/', lastmod: today, changefreq: 'weekly', priority: '1.0' },
-    { path: '/services', lastmod: today, changefreq: 'weekly', priority: '0.9' },
-    { path: '/projects', lastmod: today, changefreq: 'monthly', priority: '0.9' },
-    { path: '/products', lastmod: today, changefreq: 'weekly', priority: '0.9' },
-    { path: '/about', lastmod: today, changefreq: 'monthly', priority: '0.7' },
-    { path: '/contact', lastmod: today, changefreq: 'monthly', priority: '0.7' },
-    { path: '/privacy-policy', lastmod: today, changefreq: 'yearly', priority: '0.3' },
-    { path: '/cookie-policy', lastmod: today, changefreq: 'yearly', priority: '0.3' },
-    { path: '/terms', lastmod: today, changefreq: 'yearly', priority: '0.3' },
+    { path: '/', changefreq: 'weekly', priority: '1.0' },
+    { path: '/services', changefreq: 'weekly', priority: '0.9' },
+    { path: '/projects', changefreq: 'monthly', priority: '0.9' },
+    { path: '/products', changefreq: 'weekly', priority: '0.9' },
+    { path: '/about', changefreq: 'monthly', priority: '0.7' },
+    { path: '/contact', changefreq: 'monthly', priority: '0.7' },
+    { path: '/privacy-policy', changefreq: 'yearly', priority: '0.3' },
+    { path: '/cookie-policy', changefreq: 'yearly', priority: '0.3' },
+    { path: '/terms', changefreq: 'yearly', priority: '0.3' },
     ...serviceSlugs.map((slug) => ({
       path: `/services/${slug}`,
-      lastmod: today,
       changefreq: 'monthly',
       priority: '0.8',
     })),
     ...projectSlugs.map((slug) => ({
       path: `/projects/${slug}`,
-      lastmod: today,
       changefreq: 'monthly',
       priority: '0.8',
     })),
@@ -99,7 +115,7 @@ export const getDynamicSitemap = asyncHandler(async (_req, res) => {
       .filter((product) => product?.slug)
       .map((product) => ({
         path: `/products/${product.slug}`,
-        lastmod: product.updatedAt ? new Date(product.updatedAt).toISOString().slice(0, 10) : today,
+        lastmod: product.updatedAt ? new Date(product.updatedAt).toISOString().slice(0, 10) : '',
         changefreq: 'weekly',
         priority: '0.8',
       })),
@@ -112,24 +128,7 @@ export const getDynamicSitemap = asyncHandler(async (_req, res) => {
     return true;
   });
 
-  const body = entries
-    .map(
-      (entry) => `  <url>
-    <loc>${escapeXml(`${siteUrl}${entry.path}`)}</loc>
-    <lastmod>${entry.lastmod}</lastmod>
-    <changefreq>${entry.changefreq}</changefreq>
-    <priority>${entry.priority}</priority>
-  </url>`,
-    )
-    .join('\n');
-
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${body}
-</urlset>
-`;
-
   res.setHeader('Content-Type', 'application/xml; charset=utf-8');
   res.setHeader('Cache-Control', 'public, max-age=3600');
-  res.status(200).send(xml);
+  res.status(200).send(renderUrlSet(siteUrl, entries));
 });
