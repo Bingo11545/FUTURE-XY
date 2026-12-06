@@ -15,6 +15,7 @@ import { NewsletterVerifyPage } from '../pages/NewsletterVerifyPage.jsx';
 import { UnsubscribePage } from '../pages/UnsubscribePage.jsx';
 import { CookiePolicyPage } from '../pages/CookiePolicyPage.jsx';
 import { TermsPage } from '../pages/TermsPage.jsx';
+import { UpdatesPage } from '../pages/UpdatesPage.jsx';
 
 export const router = createBrowserRouter([
   {
@@ -35,6 +36,8 @@ export const router = createBrowserRouter([
       { path: 'unsubscribe', element: <UnsubscribePage /> },
       { path: 'cookie-policy', element: <CookiePolicyPage /> },
       { path: 'terms', element: <TermsPage /> },
+      { path: 'updates', element: <UpdatesPage /> },
+      { path: 'updates/:id', element: <UpdatesPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

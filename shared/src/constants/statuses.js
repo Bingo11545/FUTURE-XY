@@ -4,10 +4,11 @@ export const PUBLISH_STATUS = { DRAFT: 'draft', PUBLISHED: 'published' };
 export const PUBLISH_STATUSES = Object.values(PUBLISH_STATUS);
 
 export const CONTACT_STATUS = {
-  UNREAD: 'unread',
+  NEW: 'new',
   READ: 'read',
+  IN_PROGRESS: 'in_progress',
   REPLIED: 'replied',
-  ARCHIVED: 'archived',
+  CLOSED: 'closed',
 };
 export const CONTACT_STATUSES = Object.values(CONTACT_STATUS);
 
@@ -23,10 +24,11 @@ export const QUOTE_STATUSES = Object.values(QUOTE_STATUS);
 export const STATUS_LABELS = {
   draft: 'Draft',
   published: 'Published',
-  unread: 'Unread',
+  new: 'New',
   read: 'Read',
+  in_progress: 'In Progress',
   replied: 'Replied',
-  archived: 'Archived',
+  closed: 'Closed',
   pending: 'Pending',
   reviewed: 'Reviewed',
   in_progress: 'In progress',
@@ -41,10 +43,11 @@ export const STATUS_LABELS = {
 export const STATUS_TONES = {
   draft: 'neutral',
   published: 'success',
-  unread: 'accent',
+  new: 'accent',
   read: 'neutral',
+  in_progress: 'accent',
   replied: 'success',
-  archived: 'neutral',
+  closed: 'neutral',
   pending: 'warning',
   reviewed: 'accent',
   in_progress: 'accent',

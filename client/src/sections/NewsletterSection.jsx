@@ -50,10 +50,10 @@ export function NewsletterSection() {
           <div className="newsletter__copy">
             <span className="eyebrow">Newsletter</span>
             <h2 id="newsletter-title" className="newsletter__title">
-              Stay Ahead of the Future.
+              Stay Connected with FUTURE XY.
             </h2>
             <p className="newsletter__lead">
-              Get updates about digital services, new products, technology, and exclusive offers.
+              Subscribe to receive technology news, new digital services, product announcements, platform improvements and exclusive updates.
             </p>
             <p className="newsletter__consent">
               By subscribing, you agree to receive FUTURE XY updates and confirm that you have read our{' '}

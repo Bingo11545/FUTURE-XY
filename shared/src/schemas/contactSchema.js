@@ -11,6 +11,9 @@ export const contactSchema = {
   phone: {
     phone: 'Enter a valid phone number',
   },
+  service: {
+    required: 'Please select a service',
+  },
   subject: {
     required: 'Add a short subject',
     minLength: { value: 3, message: 'Add a little more detail' },

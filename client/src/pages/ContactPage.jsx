@@ -13,7 +13,6 @@ import {
 } from '@futurexy/shared';
 import { api } from '../services/api.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
-import { services as serviceCatalog } from '../data/services.js';
 
 
 export function ContactPage() {
@@ -33,11 +32,24 @@ export function ContactPage() {
   const [status, setStatus] = useState('idle');
   const [feedback, setFeedback] = useState('');
 
-  // Service options come from frontend data, so the form never waits on the API.
-  const serviceOptions = serviceCatalog.map((service) => ({
-    value: service.slug,
-    label: service.title,
-  }));
+  const serviceOptions = [
+    'Website Development',
+    'Website Maintenance',
+    'PWA Development',
+    'SEO (Search Engine Optimization)',
+    'Mobile App Development',
+    'Local SEO',
+    'GEO (Generative Engine Optimization)',
+    'Digital Marketing',
+    'Google Business Profile Setup',
+    'Google Ads Management',
+    'Telegram Bot Development',
+    'Facebook Ads & Boost',
+    'Instagram Boost',
+    'TikTok Boost',
+    'Chrome Extension Development',
+    'Desktop Application Development',
+  ].map((label) => ({ value: label, label }));
 
   const update = (event) => {
     const { name, value } = event.target;

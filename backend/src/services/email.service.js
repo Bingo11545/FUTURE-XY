@@ -15,6 +15,13 @@ export function primaryClientOrigin() {
     .filter(Boolean)[0] ?? '';
 }
 
+export function primaryAdminOrigin() {
+  return String(env.adminUrl ?? env.clientUrl ?? '')
+    .split(',')
+    .map((value) => value.trim().replace(/\/+$/, ''))
+    .filter(Boolean)[0] ?? '';
+}
+
 function getTransporter() {
   if (transporter) return transporter;
   if (!isEmailConfigured()) return null;
@@ -62,7 +69,7 @@ function isTransientEmailError(error) {
   return false;
 }
 
-export async function sendMail({ to, subject, html, text, headers = {} }) {
+export async function sendMail({ to, subject, html, text, headers = {}, replyTo } = {}) {
   if (!isEmailConfigured()) {
     throw new Error('Email is not configured');
   }
@@ -84,6 +91,7 @@ export async function sendMail({ to, subject, html, text, headers = {} }) {
         html,
         text,
         headers,
+        replyTo,
       });
       return {
         accepted: info.accepted ?? [],
@@ -139,7 +147,7 @@ function layout(title, bodyHtml) {
             <tr>
               <td style="padding:20px 32px;border-top:1px solid rgba(0,229,255,0.12);font-size:12px;color:#64748b;">
                 FUTURE XY · Digital services, products and technology.<br />
-                You are receiving this email because you subscribed at futurexy.com.et.
+                You are receiving this email because you contacted FUTURE XY.
               </td>
             </tr>
           </table>
@@ -182,19 +190,46 @@ export function newsletterWelcomeEmail({ unsubscribeUrl }) {
   };
 }
 
-export function contactNotificationEmail(message) {
-  const subject = `New contact message: ${message.subject}`;
+export function contactAdminNotificationEmail(message) {
+  const subject = 'New Contact Inquiry - FUTURE XY';
+  const dashboardUrl = `${primaryAdminOrigin()}/messages`;
+  const submittedAt = message.createdAt ? new Date(message.createdAt).toISOString() : new Date().toISOString();
   const body = `
-    <p><strong>From:</strong> ${escapeHtml(message.name)} &lt;${escapeHtml(message.email)}&gt;</p>
-    ${message.phone ? `<p><strong>Phone:</strong> ${escapeHtml(message.phone)}</p>` : ''}
-    ${message.service ? `<p><strong>Service:</strong> ${escapeHtml(message.service)}</p>` : ''}
+    <p>A new contact inquiry was submitted.</p>
+    <p><strong>Full name:</strong> ${escapeHtml(message.name)}</p>
+    <p><strong>Email address:</strong> ${escapeHtml(message.email)}</p>
+    <p><strong>Phone number:</strong> ${escapeHtml(message.phone || 'Not provided')}</p>
+    <p><strong>Selected service:</strong> ${escapeHtml(message.service || 'Not specified')}</p>
     <p><strong>Subject:</strong> ${escapeHtml(message.subject)}</p>
+    <p><strong>Complete message:</strong></p>
     <p style="white-space:pre-wrap;">${escapeHtml(message.message)}</p>
+    <p><strong>Inquiry reference ID:</strong> ${escapeHtml(message.referenceId)}</p>
+    <p><strong>Submission date and time:</strong> ${escapeHtml(submittedAt)}</p>
+    <p><strong>Admin dashboard:</strong> <a href="${escapeHtml(dashboardUrl)}" style="color:#00e5ff;">View inquiry</a></p>
   `;
   return {
     subject,
-    html: layout('New contact message', body),
-    text: `New contact message from ${message.name} <${message.email}>: ${message.subject}\n\n${message.message}`,
+    html: layout('New Contact Inquiry', body),
+    text: `New contact inquiry ${message.referenceId}\nName: ${message.name}\nEmail: ${message.email}\nPhone: ${message.phone || 'Not provided'}\nService: ${message.service || 'Not specified'}\nSubject: ${message.subject}\nMessage: ${message.message}\nSubmitted: ${submittedAt}\nDashboard: ${dashboardUrl}`,
+    replyTo: message.email,
+  };
+}
+
+export function contactVisitorConfirmationEmail(message) {
+  const subject = 'We Received Your Message - FUTURE XY';
+  const websiteUrl = primaryClientOrigin() || 'https://futurexy.com.et';
+  const body = `
+    <p>Hi ${escapeHtml(message.name)},</p>
+    <p>Thank you for contacting FUTURE XY. Your message has been received. Our team will review your request and get back to you.</p>
+    <p><strong>Selected service:</strong> ${escapeHtml(message.service || 'Not specified')}</p>
+    <p><strong>Reference ID:</strong> ${escapeHtml(message.referenceId)}</p>
+    <p>We aim to respond as soon as possible. Please keep your reference ID for future correspondence.</p>
+    <p><a href="${escapeHtml(websiteUrl)}" style="color:#00e5ff;">Visit FUTURE XY</a></p>
+  `;
+  return {
+    subject,
+    html: layout('We Received Your Message', body),
+    text: `Hi ${message.name},\n\nThank you for contacting FUTURE XY. Your message has been received. Our team will review your request and get back to you.\nSelected service: ${message.service || 'Not specified'}\nReference ID: ${message.referenceId}\nVisit: ${websiteUrl}`,
   };
 }
 
@@ -211,6 +246,22 @@ export function newsletterAnnouncementEmail({ subject, content, unsubscribeUrl }
   };
 }
 
+export function systemUpdateEmail({ title, content, updateUrl, unsubscribeUrl }) {
+  const subject = `FUTURE XY Update: ${title}`;
+  const body = `
+    <h2 style="color:#ffffff;margin-top:0;">${escapeHtml(title)}</h2>
+    <div style="white-space:pre-wrap;">${escapeHtml(content)}</div>
+    ${updateUrl ? `<p style="margin-top:20px;"><a href="${escapeHtml(updateUrl)}" style="color:#00e5ff;">Read the full announcement</a></p>` : ''}
+    <hr style="border:0;border-top:1px solid rgba(0,229,255,0.12);margin:28px 0;" />
+    <p style="font-size:12px;color:#64748b;">You received this because you subscribed to FUTURE XY updates. <a href="${escapeHtml(unsubscribeUrl)}" style="color:#00e5ff;">Unsubscribe</a>.</p>
+  `;
+  return {
+    subject,
+    html: layout(subject, body),
+    text: `${title}\n\n${content}\n\n${updateUrl ? `Full announcement: ${updateUrl}\n` : ''}Unsubscribe: ${unsubscribeUrl}`,
+  };
+}
+
 export function adminNotificationEmail({ title, body }) {
   return {
     subject: title,
@@ -219,9 +270,9 @@ export function adminNotificationEmail({ title, body }) {
   };
 }
 
-export async function safeSend(templateResult, to) {
+export async function safeSend(templateResult, to, options = {}) {
   try {
-    return await sendMail({ to, ...templateResult });
+    return await sendMail({ to, ...templateResult, ...options });
   } catch {
     return null;
   }
@@ -239,8 +290,13 @@ export async function sendWelcomeEmail({ to, unsubscribeUrl }) {
 
 export async function sendContactNotification(message, to = env.email.adminNotification) {
   if (!to) return null;
-  const template = contactNotificationEmail(message);
-  return sendMail({ to, ...template });
+  const template = contactAdminNotificationEmail(message);
+  return sendMail({ to, ...template, replyTo: message.email });
+}
+
+export async function sendContactConfirmation(message) {
+  const template = contactVisitorConfirmationEmail(message);
+  return sendMail({ to: message.email, ...template });
 }
 
 export async function sendAdminNotification({ to = env.email.adminNotification, title, body } = {}) {
@@ -251,5 +307,10 @@ export async function sendAdminNotification({ to = env.email.adminNotification, 
 
 export async function sendNewsletterCampaign({ to, subject, content, unsubscribeUrl }) {
   const template = newsletterAnnouncementEmail({ subject, content, unsubscribeUrl });
+  return sendMail({ to, ...template });
+}
+
+export async function sendSystemUpdateCampaign({ to, title, content, updateUrl, unsubscribeUrl }) {
+  const template = systemUpdateEmail({ title, content, updateUrl, unsubscribeUrl });
   return sendMail({ to, ...template });
 }

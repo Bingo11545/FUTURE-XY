@@ -20,8 +20,19 @@ import { offerRouter, adminOfferRouter } from '../modules/offers/offer.routes.js
 import { orderRouter, adminOrderRouter } from '../modules/orders/order.routes.js';
 import { contactRouter } from '../modules/contacts/contact.routes.js';
 import { newsletterRouter } from '../modules/newsletter/newsletter.routes.js';
+import { systemUpdateRouter } from '../modules/systemUpdates/systemUpdate.routes.js';
+import { systemUpdateAdminRouter } from '../modules/systemUpdates/systemUpdate.admin.routes.js';
 import { newsletterAdminRouter } from '../modules/newsletter/newsletter.admin.routes.js';
-import { list as listMessages, updateStatus } from '../modules/contacts/contact.controller.js';
+import {
+  list as listMessages,
+  getOne as getContactMessage,
+  stats as contactStats,
+  updateStatus,
+  addNote as addContactNote,
+  retry as retryContactNotification,
+  remove as deleteContactMessage,
+  exportCsv as exportContactCsv,
+} from '../modules/contacts/contact.controller.js';
 import { dashboardRouter } from '../modules/dashboard/dashboard.routes.js';
 import { adminAnalyticsRouter, analyticsRouter } from '../modules/analytics/analytics.routes.js';
 import { securityRouter } from '../modules/security/security.routes.js';
@@ -61,6 +72,7 @@ apiRouter.use('/offers', offerRouter);
 apiRouter.use('/orders', orderRouter);
 apiRouter.use('/contacts', contactRouter);
 apiRouter.use('/newsletter', newsletterRouter);
+apiRouter.use('/updates', systemUpdateRouter);
 
 apiRouter.use('/settings', settingsRouter);
 apiRouter.use('/analytics', analyticsRouter);
@@ -111,10 +123,14 @@ adminRouter.use(
 );
 
 adminRouter.use('/newsletter', permissionFor(PERMISSIONS.NEWSLETTER_VIEW, PERMISSIONS.NEWSLETTER_MANAGE), newsletterAdminRouter);
+adminRouter.use('/updates', permissionFor(PERMISSIONS.NEWSLETTER_VIEW, PERMISSIONS.NEWSLETTER_MANAGE), systemUpdateAdminRouter);
 
+adminRouter.get('/messages/stats', requirePermission(PERMISSIONS.MESSAGES_VIEW), contactStats);
+adminRouter.get('/messages/export', requirePermission(PERMISSIONS.MESSAGES_VIEW), exportContactCsv);
+adminRouter.get('/messages/:id', requirePermission(PERMISSIONS.MESSAGES_VIEW), getContactMessage);
 adminRouter.get('/messages', requirePermission(PERMISSIONS.MESSAGES_VIEW), listMessages);
 adminRouter.patch(
-  '/messages/:id',
+  '/messages/:id/status',
   requirePermission(PERMISSIONS.MESSAGES_MANAGE),
   asyncHandler(async (req, res, next) => {
     if (!CONTACT_STATUSES.includes(req.body?.status)) {
@@ -125,6 +141,21 @@ adminRouter.patch(
   }),
   updateStatus,
 );
+adminRouter.patch(
+  '/messages/:id',
+  requirePermission(PERMISSIONS.MESSAGES_MANAGE),
+  asyncHandler(async (req, res, next) => {
+    if (req.body?.status && !CONTACT_STATUSES.includes(req.body.status)) {
+      next(ApiError.validation('Validation failed', [{ field: 'status', message: 'Unknown status' }]));
+      return;
+    }
+    next();
+  }),
+  updateStatus,
+);
+adminRouter.post('/messages/:id/notes', requirePermission(PERMISSIONS.MESSAGES_MANAGE), addContactNote);
+adminRouter.post('/messages/:id/retry-notification', requirePermission(PERMISSIONS.MESSAGES_MANAGE), retryContactNotification);
+adminRouter.delete('/messages/:id', requirePermission(PERMISSIONS.MESSAGES_MANAGE), deleteContactMessage);
 
 adminRouter.get(
   '/audit-logs',

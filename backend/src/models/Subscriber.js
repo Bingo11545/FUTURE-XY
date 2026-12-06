@@ -16,6 +16,7 @@ const subscriberSchema = new mongoose.Schema(
     verifiedAt: { type: Date, default: null },
     unsubscribedAt: { type: Date, default: null },
     unsubscribeTokenHash: { type: String, default: null, select: false },
+    consentedAt: { type: Date, default: null },
     meta: {
       ip: String,
       userAgent: String,
