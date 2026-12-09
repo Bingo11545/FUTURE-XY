@@ -23,8 +23,10 @@ export function rejectDisallowedOrigins(req, res, next) {
     return;
   }
 
+  // The response is generic on purpose: it must not reveal which environment
+  // variables or origins the deployment trusts.
   sendError(res, {
-    message: `Origin ${origin} is not allowed. Add it to CLIENT_URL or ADMIN_URL in .env.`,
+    message: 'Origin is not allowed',
     statusCode: 403,
   });
 }

@@ -29,13 +29,41 @@ export async function connectDatabase() {
   // middleware and list filters only accept plain strings, so operator
   // injection cannot reach a query (sanitizeFilter would also rewrite our own
   // legitimate $in/$gt filters).
+  //
+  // Production connections are pinned to TLS here and then checked again after
+  // the handshake, so neither a URI typo nor a driver default can downgrade the
+  // connection to plaintext.
   await mongoose.connect(uri, {
     dbName: 'future-xy',
     serverSelectionTimeoutMS: 10000,
     connectTimeoutMS: 10000,
     socketTimeoutMS: 45000,
+    ...(env.mongoTlsRequired
+      ? { tls: true, tlsAllowInvalidCertificates: false, tlsAllowInvalidHostnames: false }
+      : {}),
   });
+
+  if (env.mongoTlsRequired) assertEncryptedConnection();
+
   console.log(`[db] connected (${isInMemoryDatabase() ? 'in-memory' : 'mongodb'})`);
+}
+
+/**
+ * Reads the TLS state the driver actually resolved, not the URI text. Some
+ * driver or platform combinations ignore a URI parameter, so the connected
+ * client is the only trustworthy source.
+ */
+function assertEncryptedConnection() {
+  const client = mongoose.connection.getClient?.();
+  const options = client?.options ?? {};
+  const tls = options.tls ?? options.ssl;
+
+  if (tls !== true) {
+    mongoose.disconnect().catch(() => {});
+    throw new Error(
+      '[db] Refusing to run in production without TLS: the connected MongoDB client did not enable encryption.',
+    );
+  }
 }
 
 export async function disconnectDatabase() {

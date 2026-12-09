@@ -153,6 +153,33 @@ check('non-owner cannot change security settings', adminSettings.status === 403,
 const viewerAudit = await request('/admin/audit-logs', { cookie: viewerCookie, ip: '203.0.113.11' });
 check('audit logs are owner-only', viewerAudit.status === 403);
 
+/* ------------------------------------------------- bulk data export (PII) */
+// Reading messages is not the same as exporting the whole customer list.
+const supportUser = await login('support@test.local', '203.0.113.14');
+const supportList = await request('/admin/messages', {
+  cookie: supportUser.cookie,
+  ip: '203.0.113.14',
+});
+check('support can read messages', supportList.status === 200, `status ${supportList.status}`);
+
+const supportExport = await request('/admin/messages/export', {
+  cookie: supportUser.cookie,
+  ip: '203.0.113.14',
+});
+check('support cannot export messages without data.export', supportExport.status === 403, `status ${supportExport.status}`);
+
+const supportSubscribers = await request('/admin/newsletter/export', {
+  cookie: supportUser.cookie,
+  ip: '203.0.113.14',
+});
+check('support cannot export subscribers', supportSubscribers.status === 403, `status ${supportSubscribers.status}`);
+
+const ownerExport = await request('/admin/messages/export', {
+  cookie: ownerCookie,
+  ip: '203.0.113.10',
+});
+check('owner can export messages', ownerExport.status === 200, `status ${ownerExport.status}`);
+
 /* ------------------------------------------------------------------ headers */
 const health = await request('/health', { ip: '203.0.113.20' });
 check('security headers are present', Boolean(health.headers.get('content-security-policy')) && health.headers.get('x-frame-options') === 'DENY');

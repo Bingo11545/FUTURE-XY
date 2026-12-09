@@ -85,7 +85,14 @@ const SEARCH_BOT_UA = /(googlebot|bingbot|duckduckbot|yandexbot|baiduspider|appl
 
 /** Layer 2: reject malformed or abusive request shapes cheaply. */
 export async function requestFirewall(req, res, next) {
-  const settings = (await getSecuritySettings()) ?? {};
+  // Express 4 does not catch rejected promises in middleware. A settings read
+  // failure must not leave the request hanging, so fall back to defaults.
+  let settings = {};
+  try {
+    settings = (await getSecuritySettings()) ?? {};
+  } catch (error) {
+    console.error('[security] firewall settings read failed:', error.message);
+  }
 
   if (!ALLOWED_METHODS.has(req.method)) {
     res.setHeader('Allow', [...ALLOWED_METHODS].join(', '));
@@ -204,8 +211,8 @@ export function securityMonitor(req, _res, next) {
   }
 
   // Health probes are usually curl or a monitor; flagging them would bury real
-  // findings under noise.
-  const isHealthProbe = pathOnly === '/api/v1/health';
+  // findings under noise and could auto-block uptime monitoring.
+  const isHealthProbe = /^\/(?:api\/v1\/)?(?:health|healthz|ready|readyz)$/.test(pathOnly);
 
   if (settings?.botProtectionEnabled !== false && !isHealthProbe) {
     const userAgent = String(req.get('user-agent') ?? '');

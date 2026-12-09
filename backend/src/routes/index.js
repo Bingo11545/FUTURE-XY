@@ -126,7 +126,13 @@ adminRouter.use('/newsletter', permissionFor(PERMISSIONS.NEWSLETTER_VIEW, PERMIS
 adminRouter.use('/updates', permissionFor(PERMISSIONS.NEWSLETTER_VIEW, PERMISSIONS.NEWSLETTER_MANAGE), systemUpdateAdminRouter);
 
 adminRouter.get('/messages/stats', requirePermission(PERMISSIONS.MESSAGES_VIEW), contactStats);
-adminRouter.get('/messages/export', requirePermission(PERMISSIONS.MESSAGES_VIEW), exportContactCsv);
+adminRouter.get(
+  '/messages/export',
+  // Bulk personal-data export is a separate permission, not a side effect of
+  // being allowed to read individual messages.
+  requirePermission(PERMISSIONS.DATA_EXPORT),
+  exportContactCsv,
+);
 adminRouter.get('/messages/:id', requirePermission(PERMISSIONS.MESSAGES_VIEW), getContactMessage);
 adminRouter.get('/messages', requirePermission(PERMISSIONS.MESSAGES_VIEW), listMessages);
 adminRouter.patch(

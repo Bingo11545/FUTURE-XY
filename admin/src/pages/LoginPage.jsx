@@ -37,12 +37,17 @@ export function LoginPage() {
 
     try {
       await login(values);
-      // Only in-app paths are accepted, so a crafted state cannot redirect off-site.
+      // Only in-app paths are accepted, so a crafted state cannot redirect
+      // off-site. Backslashes, control characters and any scheme are rejected
+      // because browsers treat "/\\evil.example" as protocol-relative.
       const from = location.state?.from;
-      const target =
-        typeof from === 'string' && from.startsWith('/') && !from.startsWith('//') && from !== '/login'
-          ? from
-          : '/';
+      const safePath =
+        typeof from === 'string' &&
+        from.startsWith('/') &&
+        !from.startsWith('//') &&
+        !/[\\\u0000-\u001f\u007f]/.test(from) &&
+        from !== '/login';
+      const target = safePath ? from : '/';
       navigate(target, { replace: true });
     } catch (error) {
       setStatus('error');
