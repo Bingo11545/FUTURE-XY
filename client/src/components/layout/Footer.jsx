@@ -6,6 +6,8 @@ import {
   NAV_LINKS,
   SERVICE_CATEGORIES,
   SocialLinks,
+  WHATSAPP_DISPLAY_NUMBER,
+  WHATSAPP_URL,
 } from '@futurexy/shared';
 import { useSiteSettings } from '../../app/providers/SettingsProvider.jsx';
 import { useCookieConsent } from '../../app/providers/ConsentProvider.jsx';
@@ -72,21 +74,20 @@ export function Footer() {
 
             <ul className="footer__links" style={{ marginTop: 14 }}>
               <li>
-                <a href="https://futurexy.com.et" target="_blank" rel="noopener noreferrer">https://futurexy.com.et</a>
+                <a
+                  href={WHATSAPP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Phone ${WHATSAPP_DISPLAY_NUMBER}, chat on WhatsApp (opens in a new tab)`}
+                >
+                  {WHATSAPP_DISPLAY_NUMBER}
+                </a>
               </li>
               {contact.email ? (
                 <li>
                   <a href={`mailto:${contact.email}`}>{contact.email}</a>
                 </li>
               ) : null}
-              {contact.phone ? (
-                <li>
-                  <a href={`tel:${contact.phone.replace(/\s+/g, '')}`}>{contact.phone}</a>
-                </li>
-              ) : null}
-              <li>
-                <a href="https://wa.me/251935224855" target="_blank" rel="noopener noreferrer">https://wa.me/251935224855</a>
-              </li>
             </ul>
           </div>
         </div>

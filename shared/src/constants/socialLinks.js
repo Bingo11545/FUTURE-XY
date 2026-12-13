@@ -16,6 +16,7 @@ export const socialLinks = {
 
 export const TELEGRAM_SUPPORT_URL = socialLinks.telegramContact;
 export const WHATSAPP_NUMBER = '+251935224855';
+export const WHATSAPP_DISPLAY_NUMBER = '+251 935 224 855';
 export const WHATSAPP_URL = socialLinks.whatsapp;
 
 /**

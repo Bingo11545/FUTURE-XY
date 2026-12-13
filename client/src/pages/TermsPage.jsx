@@ -1,5 +1,9 @@
 import { Link } from 'react-router-dom';
-import { ContactIconLinks } from '@futurexy/shared';
+import {
+  ContactIconLinks,
+  WHATSAPP_DISPLAY_NUMBER,
+  WHATSAPP_URL,
+} from '@futurexy/shared';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { useSiteSettings } from '../app/providers/SettingsProvider.jsx';
 import { LegalPageShell } from '../components/legal/LegalPageShell.jsx';
@@ -127,11 +131,12 @@ export function TermsPage() {
               Email: <a href={`mailto:${contact.email}`}>{contact.email}</a>
             </li>
           ) : null}
-          {contact.phone ? (
-            <li>
-              Phone: <a href={`tel:${contact.phone.replace(/\s+/g, '')}`}>{contact.phone}</a>
-            </li>
-          ) : null}
+          <li>
+            Phone: 
+            <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
+              {WHATSAPP_DISPLAY_NUMBER}
+            </a>
+          </li>
           <li>
             Read our <Link to="/privacy-policy">Privacy Policy</Link> and{' '}
             <Link to="/cookie-policy">Cookie Policy</Link>.
