@@ -3,7 +3,18 @@
   "installCommand": "npm install",
   "buildCommand": "npm run build -w client",
   "outputDirectory": "client/dist",
+  "redirects": [
+    {
+      "source": "/services/:slug/",
+      "destination": "/services/:slug",
+      "permanent": true
+    }
+  ],
   "rewrites": [
+    {
+      "source": "/services/(website-development|website-maintenance|progressive-web-apps|seo|generative-engine-optimization|local-seo|google-business-profile-setup|digital-marketing|google-ads-management|facebook-ads|instagram-promotion|tiktok-promotion|social-media-management|telegram-bot-development|react-mobile-app-development|chrome-extension-development|electron-desktop-app-development)",
+      "destination": "/services/$1/index.html"
+    },
     {
       "source": "/((?!api/|sitemap(?:-[a-z0-9-]+)?\\.xml$|robots\\.txt$|llms\\.txt$|googlec185f8df2cd2d5a3\\.html$|BingSiteAuth\\.xml$|\\.well-known/).*)",
       "destination": "/index.html"

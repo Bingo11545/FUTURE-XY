@@ -6,7 +6,6 @@ import {
   NAV_LINKS,
   SERVICE_CATEGORIES,
   SocialLinks,
-  formatDate,
 } from '@futurexy/shared';
 import { useSiteSettings } from '../../app/providers/SettingsProvider.jsx';
 import { useCookieConsent } from '../../app/providers/ConsentProvider.jsx';
@@ -17,6 +16,8 @@ const LEGAL_LINKS = [
   { to: '/cookie-policy', label: 'Cookie Policy' },
   { to: '/terms', label: 'Terms of Service' },
 ];
+
+const YEAR = new Date().getFullYear();
 
 export function Footer() {
   const { settings, contact, socialLinks } = useSiteSettings();
@@ -62,22 +63,6 @@ export function Footer() {
           </div>
 
           <div>
-            <h2 className="footer__title">Privacy &amp; Legal</h2>
-            <ul className="footer__links">
-              {LEGAL_LINKS.map((link) => (
-                <li key={link.to}>
-                  <Link to={link.to}>{link.label}</Link>
-                </li>
-              ))}
-              <li>
-                <button type="button" className="footer__link-btn" onClick={openPreferences}>
-                  Cookie Settings
-                </button>
-              </li>
-            </ul>
-          </div>
-
-          <div>
             <h2 className="footer__title">Contact</h2>
             <ContactIconLinks
               showLabels={false}
@@ -107,10 +92,19 @@ export function Footer() {
         </div>
 
         <div className="footer__bottom">
-          <span>
-            © {new Date().getFullYear()} {settings?.siteName ?? APP_NAME}. All rights reserved.
-          </span>
-          <span>Built by FUTURE XY · Last updated {formatDate(new Date())}</span>
+          <nav className="footer__legal" aria-label="Privacy and legal">
+            {LEGAL_LINKS.map((link) => (
+              <Link key={link.to} to={link.to}>
+                {link.label}
+              </Link>
+            ))}
+            <button type="button" className="footer__link-btn" onClick={openPreferences}>
+              Cookie Settings
+            </button>
+          </nav>
+          <p className="footer__copyright">
+            © {YEAR} {APP_NAME}. All rights reserved.
+          </p>
         </div>
       </div>
     </footer>

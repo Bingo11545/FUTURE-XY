@@ -354,6 +354,10 @@ button {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+.grid--4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
 .grid--2 {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
@@ -599,7 +603,7 @@ button {
 
 .footer__grid {
   display: grid;
-  grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr 1.2fr;
+  grid-template-columns: 1.5fr 1fr 1fr 1fr 1.2fr;
   gap: 34px;
 }
 
@@ -637,16 +641,42 @@ button {
   cursor: pointer;
 }
 
+/* Bottom bar: one divider, then a centred legal row and the copyright. */
 .footer__bottom {
   margin-top: 40px;
-  padding-top: 20px;
+  padding-top: 24px;
   border-top: var(--hairline);
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 12px;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
   font-size: 0.8125rem;
   color: var(--color-text-dim);
+}
+
+.footer__legal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 28px;
+  width: 100%;
+}
+
+.footer__legal a,
+.footer__legal .footer__link-btn {
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.footer__legal a:hover,
+.footer__legal .footer__link-btn:hover {
+  color: var(--color-text);
+}
+
+.footer__copyright {
+  margin: 0;
 }
 
 .footer__brand-text {

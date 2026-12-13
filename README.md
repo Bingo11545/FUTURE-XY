@@ -197,8 +197,10 @@ Three independent deployments plus MongoDB Atlas:
 
 1. **Backend** (Aletcloud or any Node host): `npm install`, start `npm start -w backend`. Set
    `NODE_ENV=production`, `MONGODB_URI`, `SESSION_SECRET`, `COOKIE_SECRET`, `CLIENT_URL`, `ADMIN_URL`.
-2. **Client** (Vercel): deploy from repository root (uses root `vercel.json`: `npm run build -w client`, output `client/dist`) or set Root Directory to `client` (uses `client/vercel.json`). Set `VITE_API_URL` to the API origin if `/api` is not proxied.
+2. **Client** (Vercel): deploy from repository root (uses root `vercel.json`: `npm run build -w client`, output `client/dist`) or set Root Directory to `client` (uses `client/vercel.json`). Set `VITE_API_URL` to `https://future-xy.app.aletcloud.com` (the default when it is empty). A local or HTTP value stops the build.
 3. **Admin** (Vercel): set Root Directory to `admin` (uses `admin/vercel.json`: `cd .. && npm install`, `npm run build`, output `dist`), and set `VITE_API_URL` and `VITE_SITE_URL`.
+
+Both frontends use one rule set in `shared/src/config/apiOrigin.js`: a production build never calls localhost, `127.0.0.1`, `0.0.0.0`, `*.local` or the dev ports 5173/5174, and a missing value falls back to the deployed API, not to the page host. Run `npm run test:config -w client` to check the rules.
 
 In production the session cookie is `SameSite=None; Secure`, so both frontends must be served over
 HTTPS and their exact origins listed in `CLIENT_URL` / `ADMIN_URL`.

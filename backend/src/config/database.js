@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { env } from './env.js';
+import { assertClientUsesTls } from './mongoTls.js';
 
 let memoryServer = null;
 
@@ -51,19 +52,18 @@ export async function connectDatabase() {
 /**
  * Reads the TLS state the driver actually resolved, not the URI text. Some
  * driver or platform combinations ignore a URI parameter, so the connected
- * client is the only trustworthy source.
+ * client is the only trustworthy source. Only an explicit `tls: false` stops
+ * startup: an unreadable options object must not take a working API down.
  */
 function assertEncryptedConnection() {
-  const client = mongoose.connection.getClient?.();
-  const options = client?.options ?? {};
-  const tls = options.tls ?? options.ssl;
+  const connection = mongoose.connection;
+  const client = connection.getClient?.() ?? connection.client ?? null;
 
-  if (tls !== true) {
-    mongoose.disconnect().catch(() => {});
-    throw new Error(
-      '[db] Refusing to run in production without TLS: the connected MongoDB client did not enable encryption.',
-    );
-  }
+  assertClientUsesTls(client, {
+    disconnect: () => {
+      mongoose.disconnect().catch(() => {});
+    },
+  });
 }
 
 export async function disconnectDatabase() {

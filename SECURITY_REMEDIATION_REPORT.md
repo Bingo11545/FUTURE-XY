@@ -62,7 +62,9 @@ Nothing was removed. Every existing environment variable name is still read, and
 `database.js` now:
 
 - Adds `tls: true`, `tlsAllowInvalidCertificates: false`, `tlsAllowInvalidHostnames: false` to the connection options in production.
-- After connecting, reads `mongoose.connection.getClient().options.tls` (the value the driver resolved) and refuses to continue if it is not `true`. This does not trust the URI text alone.
+- After connecting, reads the value the driver resolved (see `backend/src/config/mongoTls.js`) and refuses to continue only when the driver explicitly reports `tls: false`. This does not trust the URI text alone.
+- The check is deliberately one-sided: an unreadable options object cannot stop the API from booting, because the client was already created with `tls: true` and a TLS-only URI was validated first. A new driver version that hides the field produces a warning, not a failed start.
+- Options are read from `client.options`, `client.s.options` and the topology options, and both `tls` and `ssl` are accepted, so a correct `mongodb+srv://` connection is never rejected.
 - Certificate verification is never disabled.
 
 ### 3.3 TRUST_PROXY
@@ -159,6 +161,7 @@ Covered:
 | URL structure | malformed value, `ftp://`, path in an origin, `*`, embedded credentials all rejected |
 | Local origins in production | `https://localhost` and `https://192.168.1.10` rejected |
 | Mongo TLS | plain `mongodb://` rejected; `mongodb://...?tls=true` accepted; SRV with `tls=false` rejected; `tlsInsecure`, `tlsAllowInvalidHostnames` rejected; missing URI rejected |
+| Mongo TLS connect check | `mongodb+srv://` resolves `tls: true` with and without the production options; `tls=true` and `ssl=true` resolve `tls: true`; explicit `tls=false` throws and disconnects; unreadable options warn instead of throwing; a real TLS connection through a TLS proxy to a real mongod passes the check (`npm run test:db-tls -w backend`, 8/8) |
 | TRUST_PROXY | missing in production rejected; `true` rejected; `0.0.0.0/0` rejected; invalid CIDR rejected; CIDR list accepted |
 | Secrets | placeholder, short, low-variety, equal session/cookie, missing cookie all rejected |
 | Strict types | `always`/`maybe` boolean rejected; documented spellings accepted; `25abc` rejected; out-of-range and fractional integers rejected; invalid port rejected |
@@ -189,7 +192,8 @@ Covered:
 
 - No authenticated test against production (no production credentials used).
 - No destructive test against the production database.
-- MongoDB TLS handshake was not tested against a real TLS cluster; the rule set and the post-handshake check are covered by code review and unit-level validation only.
+- MongoDB TLS was tested against a local mongod behind a TLS proxy with a generated CA, not against a live Atlas cluster.
+- The real Atlas `mongodb+srv://` DNS lookup and handshake were not performed from this machine.
 - Vercel and AletCloud dashboards were not accessed.
 
 ---
@@ -202,7 +206,7 @@ Covered:
 | 2 | Low | Rate limits and penalty counters are in process memory | Correct for one instance; needs Redis when the API is scaled |
 | 3 | Low | `TRUST_PROXY` correctness depends on the host topology | Cannot be proven from the repository; a wrong value makes IP limiting either global or spoofable |
 | 4 | Low | Newsletter unsubscribe accepts a plain email | Deliberate convenience/legal trade-off |
-| 5 | Low | MongoDB TLS verified at connect time only | A later reconnect is handled by the driver with the same pinned options |
+| 5 | Low | MongoDB TLS verified at connect time only | A later reconnect is handled by the driver with the same pinned options; the startup check is covered by `tests/database-tls.test.mjs` |
 | 6 | Info | Cloudinary credentials exist with no upload endpoint | Keep or remove when uploads are added |
 
 ---

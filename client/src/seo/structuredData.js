@@ -46,25 +46,52 @@ export function breadcrumbNode(origin, items = []) {
 
 export function serviceNode(origin, service, url) {
   if (!service) return null;
+
+  const items = Array.isArray(service.deliverables) && service.deliverables.length
+    ? service.deliverables.map((item) => item.title)
+    : Array.isArray(service.features)
+      ? service.features
+      : [];
+
+  // Only state a service area where the page itself targets Ethiopia.
+  const targetsEthiopia = /ethiopia/i.test(`${service.seoTitle ?? ''} ${service.h1 ?? ''}`);
+
   return {
     '@type': 'Service',
-    name: service.title,
-    description: service.fullDescription || service.seoDescription || service.shortDescription,
+    '@id': `${url}#service`,
+    name: service.h1 || service.title,
+    description: service.intro?.[0] || service.seoDescription || service.shortDescription,
     serviceType: service.category,
     url,
     provider: { '@id': `${origin}/#organization` },
-    ...(Array.isArray(service.features) && service.features.length
+    ...(targetsEthiopia ? { areaServed: { '@type': 'Country', name: 'Ethiopia' } } : {}),
+    ...(items.length
       ? {
           hasOfferCatalog: {
             '@type': 'OfferCatalog',
-            name: service.title,
-            itemListElement: service.features.map((feature) => ({
+            name: service.h1 || service.title,
+            itemListElement: items.map((item) => ({
               '@type': 'Offer',
-              itemOffered: { '@type': 'Service', name: feature },
+              itemOffered: { '@type': 'Service', name: item },
             })),
           },
         }
       : {}),
+  };
+}
+
+/** FAQPage markup for questions that are visible on the same page. */
+export function faqPageNode(url, faqs) {
+  if (!Array.isArray(faqs) || faqs.length === 0) return null;
+  return {
+    '@type': 'FAQPage',
+    '@id': `${url}#faq`,
+    url,
+    mainEntity: faqs.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: { '@type': 'Answer', text: item.answer },
+    })),
   };
 }
 

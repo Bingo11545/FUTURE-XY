@@ -558,20 +558,6 @@ body::after {
   );
 }
 
-.footer__bottom {
-  position: relative;
-}
-
-.footer__bottom::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(34, 211, 238, 0.28), transparent);
-}
-
 .footer__links a,
 .footer__brand-text {
   transition: color 220ms var(--ease), text-shadow 220ms var(--ease);

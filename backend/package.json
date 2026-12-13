@@ -8,7 +8,9 @@
     "start": "node src/server.js",
     "seed": "node src/db/seed.js",
     "test:security": "node tests/security.test.mjs",
-    "test:env": "node tests/env.test.mjs"
+    "test:env": "node tests/env.test.mjs",
+    "test:db-tls": "node tests/database-tls.test.mjs",
+    "test:sitemap": "node tests/sitemap.test.mjs"
   },
   "dependencies": {
     "@futurexy/shared": "1.0.0",

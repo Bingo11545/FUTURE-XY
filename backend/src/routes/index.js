@@ -36,11 +36,13 @@ import {
 import { dashboardRouter } from '../modules/dashboard/dashboard.routes.js';
 import { adminAnalyticsRouter, analyticsRouter } from '../modules/analytics/analytics.routes.js';
 import { securityRouter } from '../modules/security/security.routes.js';
-import { getDynamicSitemap } from '../modules/seo/sitemap.js';
+import { getDynamicSitemap, getDynamicSitemapPage } from '../modules/seo/sitemap.js';
 
 export const apiRouter = Router();
 
 apiRouter.get('/sitemap.xml', getDynamicSitemap);
+// Only reachable when the catalog exceeds one sitemap; the index links here.
+apiRouter.get('/sitemap-:page.xml', getDynamicSitemapPage);
 
 apiRouter.get(
   '/health',

@@ -1,16 +1,39 @@
-import { Link, useParams } from 'react-router-dom';
+import { Link, Navigate, useParams } from 'react-router-dom';
 import { Badge, SocialLinks, SupportButtons } from '@futurexy/shared';
-import { getRelatedServices, getServiceBySlug } from '../data/services.js';
+import {
+  getRelatedServices,
+  getServiceByAlias,
+  getServiceBySlug,
+} from '../data/services.js';
 import { clientEnv } from '../config/env.js';
-import { serviceNode } from '../seo/structuredData.js';
+import { faqPageNode, serviceNode } from '../seo/structuredData.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { useSiteSettings } from '../app/providers/SettingsProvider.jsx';
 import { ServiceCard } from '../components/cards/ServiceCard.jsx';
 
+function ServiceList({ title, items }) {
+  return (
+    <section aria-labelledby={`${title.replace(/\s+/g, '-').toLowerCase()}-heading`}>
+      <h2 id={`${title.replace(/\s+/g, '-').toLowerCase()}-heading`}>{title}</h2>
+      <div className="grid grid--2">
+        {items.map((item) => (
+          <article className="panel-card" key={item.title}>
+            <h3 className="panel-card__title">{item.title}</h3>
+            <p className="muted" style={{ marginTop: 8 }}>
+              {item.text}
+            </p>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export function ServiceDetailsPage() {
   const { slug } = useParams();
   const service = getServiceBySlug(slug);
-  const related = getRelatedServices(slug);
+  const aliasService = service ? null : getServiceByAlias(slug);
+  const related = getRelatedServices(service?.slug ?? slug, 4);
   const { socialLinks } = useSiteSettings();
 
   const serviceUrl = service && clientEnv.siteUrl ? `${clientEnv.siteUrl}/services/${service.slug}` : '';
@@ -27,8 +50,15 @@ export function ServiceDetailsPage() {
           { name: service.title, path: `/services/${service.slug}` },
         ]
       : undefined,
-    structuredData: service ? serviceNode(clientEnv.siteUrl, service, serviceUrl) : null,
+    structuredData: service
+      ? [serviceNode(clientEnv.siteUrl, service, serviceUrl), faqPageNode(serviceUrl, service.faqs)]
+      : null,
   });
+
+  // Old catalog URLs forward to the canonical service page.
+  if (aliasService) {
+    return <Navigate to={`/services/${aliasService.slug}`} replace />;
+  }
 
   if (!service) {
     return (
@@ -71,8 +101,12 @@ export function ServiceDetailsPage() {
             <Badge tone="accent">{service.category}</Badge>
             {service.available ? <Badge tone="success">Available</Badge> : <Badge>Unavailable</Badge>}
           </div>
-          <h1 className="page-head__title">{service.title}</h1>
-          <p className="page-head__lead">{service.shortDescription}</p>
+          <h1 className="page-head__title">{service.h1 ?? service.title}</h1>
+          {service.intro?.map((paragraph) => (
+            <p className="page-head__lead" key={paragraph.slice(0, 32)}>
+              {paragraph}
+            </p>
+          ))}
           <div className="page-head__actions">
             <SupportButtons />
             {socialOnly.length ? <SocialLinks links={socialOnly} /> : null}
@@ -82,46 +116,116 @@ export function ServiceDetailsPage() {
 
       <section className="section section--tight">
         <div className="container detail-columns">
-          <div className="prose" style={{ maxWidth: '68ch' }}>
-            <h2 style={{ marginTop: 0 }}>What this includes</h2>
-            <p className="muted">{service.fullDescription}</p>
+          <div className="prose" style={{ maxWidth: '72ch' }}>
+            <p className="muted">{service.shortDescription}</p>
 
-            <h2>Features</h2>
-            <ul className="service-card__list">
-              {service.features.map((feature) => (
-                <li key={feature}>{feature}</li>
-              ))}
-            </ul>
+            {Array.isArray(service.problems) && service.problems.length ? (
+              <ServiceList title="Problems this service solves" items={service.problems} />
+            ) : null}
 
-            <h2>Benefits</h2>
-            <ul className="service-card__list">
-              {service.benefits.map((benefit) => (
-                <li key={benefit}>{benefit}</li>
-              ))}
-            </ul>
+            <section aria-labelledby="deliverables-heading">
+              <h2 id="deliverables-heading">Features and deliverables</h2>
+              <div className="grid grid--2">
+                {(service.deliverables ?? []).map((item) => (
+                  <article className="panel-card" key={item.title}>
+                    <h3 className="panel-card__title">{item.title}</h3>
+                    <p className="muted" style={{ marginTop: 8 }}>
+                      {item.text}
+                    </p>
+                  </article>
+                ))}
+              </div>
+            </section>
 
-            {service.technology?.length ? (
-              <>
-                <h2>Technology</h2>
+            {Array.isArray(service.audience) && service.audience.length ? (
+              <section aria-labelledby="audience-heading">
+                <h2 id="audience-heading">Who needs this service</h2>
+                <ul className="service-card__list">
+                  {service.audience.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+
+            {Array.isArray(service.process) && service.process.length ? (
+              <section aria-labelledby="process-heading">
+                <h2 id="process-heading">How FUTURE XY delivers the work</h2>
+                <ol className="process" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
+                  {service.process.map((step, index) => (
+                    <li className="process__item" key={step.title}>
+                      <span className="process__step">Step {index + 1}</span>
+                      <h3 className="process__title">{step.title}</h3>
+                      <p className="process__text">{step.text}</p>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            ) : null}
+
+            {Array.isArray(service.useCases) && service.useCases.length ? (
+              <ServiceList title="Benefits and practical use cases" items={service.useCases} />
+            ) : null}
+
+            {Array.isArray(service.technology) && service.technology.length ? (
+              <section aria-labelledby="technology-heading">
+                <h2 id="technology-heading">Technology</h2>
                 <ul className="service-card__list">
                   {service.technology.map((item) => (
                     <li key={item}>{item}</li>
                   ))}
                 </ul>
-              </>
+              </section>
             ) : null}
+
+            {Array.isArray(service.faqs) && service.faqs.length ? (
+              <section aria-labelledby="faq-heading">
+                <h2 id="faq-heading">Frequently asked questions</h2>
+                <div className="stack">
+                  {service.faqs.map((item) => (
+                    <article key={item.question}>
+                      <h3 style={{ fontSize: '1.0625rem', marginTop: 18 }}>{item.question}</h3>
+                      <p className="muted" style={{ marginTop: 8 }}>
+                        {item.answer}
+                      </p>
+                    </article>
+                  ))}
+                </div>
+              </section>
+            ) : null}
+
+            <section className="cta" style={{ marginTop: 40 }} aria-labelledby="service-cta-heading">
+              <div>
+                <h2 className="cta__title" id="service-cta-heading">
+                  Ready to talk about {service.title}?
+                </h2>
+                <p className="cta__text">
+                  Tell us the goal, the audience and any deadline. You will get an honest answer about
+                  scope, timing and price, usually within one business day.
+                </p>
+              </div>
+              <div className="stack" style={{ gap: 10 }}>
+                <SupportButtons block />
+                <Link className="ui-btn ui-btn--secondary ui-btn--block" to="/contact">
+                  Use the contact form
+                </Link>
+              </div>
+            </section>
           </div>
 
           <aside className="panel-card">
-            <h2 className="panel-card__title">Start a conversation</h2>
+            <h2 className="panel-card__title">Talk to FUTURE XY</h2>
             <p className="muted" style={{ marginTop: 8 }}>
-              Tell us the goal and any deadline. You will get an honest answer about scope, timing and
-              price — usually within one business day.
+              Send the service you need and a short description of the project. You will get scope,
+              timeline and price in writing before any work starts.
             </p>
             <div className="stack" style={{ marginTop: 16 }}>
               <SupportButtons block />
               <Link className="ui-btn ui-btn--secondary ui-btn--block" to="/contact">
-                Use the contact form
+                Contact page
+              </Link>
+              <Link className="ui-btn ui-btn--ghost ui-btn--block" to="/services">
+                All digital services
               </Link>
             </div>
           </aside>
@@ -140,7 +244,7 @@ export function ServiceDetailsPage() {
             </Link>
           </div>
 
-          <div className="grid grid--3">
+          <div className="grid grid--4">
             {related.map((item) => (
               <ServiceCard key={item.slug} service={item} />
             ))}

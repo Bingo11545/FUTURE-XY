@@ -290,13 +290,15 @@ export async function generateSitemapAndRobots() {
 
   const productEntries = await publishedProducts(productsSeedMod);
 
+  // Priority follows the documented scale: homepage 1.0, service pages 0.9,
+  // about and contact 0.8, other public pages 0.7, legal pages 0.3.
   const pageEntries = [
     { path: '/', lastmod: pagesMod, changefreq: 'weekly', priority: '1.0' },
-    { path: '/services', lastmod: servicesMod, changefreq: 'weekly', priority: '0.9' },
-    { path: '/projects', lastmod: projectsMod, changefreq: 'monthly', priority: '0.9' },
-    { path: '/products', lastmod: productsSeedMod, changefreq: 'weekly', priority: '0.9' },
-    { path: '/about', lastmod: pagesMod, changefreq: 'monthly', priority: '0.7' },
-    { path: '/contact', lastmod: pagesMod, changefreq: 'monthly', priority: '0.7' },
+    { path: '/services', lastmod: servicesMod, changefreq: 'weekly', priority: '0.7' },
+    { path: '/projects', lastmod: projectsMod, changefreq: 'monthly', priority: '0.7' },
+    { path: '/products', lastmod: productsSeedMod, changefreq: 'weekly', priority: '0.7' },
+    { path: '/about', lastmod: pagesMod, changefreq: 'monthly', priority: '0.8' },
+    { path: '/contact', lastmod: pagesMod, changefreq: 'monthly', priority: '0.8' },
     { path: '/privacy-policy', lastmod: pagesMod, changefreq: 'yearly', priority: '0.3' },
     { path: '/cookie-policy', lastmod: pagesMod, changefreq: 'yearly', priority: '0.3' },
     { path: '/terms', lastmod: pagesMod, changefreq: 'yearly', priority: '0.3' },
@@ -308,7 +310,7 @@ export async function generateSitemapAndRobots() {
       path: `/services/${service.slug}`,
       lastmod: servicesMod,
       changefreq: 'monthly',
-      priority: '0.8',
+      priority: '0.9',
     }));
 
   const portfolioEntries = projects
@@ -317,14 +319,14 @@ export async function generateSitemapAndRobots() {
       path: `/projects/${project.slug}`,
       lastmod: projectsMod,
       changefreq: 'monthly',
-      priority: '0.8',
+      priority: '0.7',
     }));
 
   const productUrlEntries = productEntries.map((product) => ({
     path: `/products/${product.slug}`,
     lastmod: product.lastmod,
     changefreq: 'weekly',
-    priority: '0.8',
+    priority: '0.7',
   }));
 
   const seen = new Set();
