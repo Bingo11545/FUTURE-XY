@@ -1,5 +1,5 @@
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { Badge, SocialLinks, SupportButtons } from '@futurexy/shared';
+import { Badge, SocialLinks, SupportButtons, formatBirr } from '@futurexy/shared';
 import {
   getRelatedServices,
   getServiceByAlias,
@@ -108,6 +108,16 @@ export function ServiceDetailsPage() {
             </p>
           ))}
           <div className="page-head__actions">
+            {service.demoPath ? (
+              <>
+                <Link className="ui-btn ui-btn--primary" to={service.demoPath}>
+                  Open the live demo
+                </Link>
+                <Link className="ui-btn ui-btn--secondary" to="/services/digital-gifts#order">
+                  Customize your gift
+                </Link>
+              </>
+            ) : null}
             <SupportButtons />
             {socialOnly.length ? <SocialLinks links={socialOnly} /> : null}
           </div>
@@ -191,6 +201,30 @@ export function ServiceDetailsPage() {
                     </article>
                   ))}
                 </div>
+              </section>
+            ) : null}
+
+            {Array.isArray(service.packages) && service.packages.length ? (
+              <section aria-labelledby="packages-heading">
+                <h2 id="packages-heading">Gifts and packages</h2>
+                <div className="package-list" role="list">
+                  {service.packages.map((item) => (
+                    <div className="package-option" key={item.label} role="listitem">
+                      <span>
+                        <strong>{item.label}</strong>
+                        <small>{item.description}</small>
+                      </span>
+                      <span className="package-option__price">
+                        {item.price === null ? 'Contact for price' : formatBirr(item.price)}
+                        <small>{item.duration}</small>
+                      </span>
+                    </div>
+                  ))}
+                </div>
+                <p className="muted" style={{ marginTop: 12 }}>
+                  Every package includes a preview link before delivery. The price and the date are
+                  confirmed in writing first.
+                </p>
               </section>
             ) : null}
 

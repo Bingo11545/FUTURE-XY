@@ -295,6 +295,10 @@ export async function generateSitemapAndRobots() {
   const pageEntries = [
     { path: '/', lastmod: pagesMod, changefreq: 'weekly', priority: '1.0' },
     { path: '/services', lastmod: servicesMod, changefreq: 'weekly', priority: '0.7' },
+    { path: '/services/digital-gifts', lastmod: servicesMod, changefreq: 'weekly', priority: '0.9' },
+    { path: '/services/digital-gifts/birthday', lastmod: servicesMod, changefreq: 'monthly', priority: '0.8' },
+    { path: '/services/digital-gifts/christmas', lastmod: servicesMod, changefreq: 'monthly', priority: '0.8' },
+    { path: '/services/digital-gifts/romantic', lastmod: servicesMod, changefreq: 'monthly', priority: '0.8' },
     { path: '/projects', lastmod: projectsMod, changefreq: 'monthly', priority: '0.7' },
     { path: '/products', lastmod: productsSeedMod, changefreq: 'weekly', priority: '0.7' },
     { path: '/about', lastmod: pagesMod, changefreq: 'monthly', priority: '0.8' },

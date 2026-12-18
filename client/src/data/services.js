@@ -10,6 +10,7 @@
  * `serviceContent/`. The sitemap and the prerender step pick it up on build.
  */
 import { serviceContent } from './serviceContent/index.js';
+import { giftServices } from './gifts.js';
 
 const catalog = [
   {
@@ -475,6 +476,9 @@ const catalog = [
     ],
     related: ['react-mobile-app-development', 'chrome-extension-development', 'website-development'],
   },
+  // Personalized Digital Gifts: full records (content and packages included)
+  // live in `./gifts.js` and share one category.
+  ...giftServices,
 ];
 
 export const services = catalog.map((item) => {

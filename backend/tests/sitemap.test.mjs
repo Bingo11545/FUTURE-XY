@@ -520,9 +520,11 @@ await checkAsync('invalid page numbers are rejected', async () => {
 
 await checkAsync('the frontend catalog imports from the backend deployment', async () => {
   const imported = await loadSitemapCatalog();
-  assert.equal(imported.services.length, 17);
+  assert.equal(imported.services.length, 20);
   assert.ok(imported.services.includes('website-development'));
   assert.ok(imported.services.includes('progressive-web-apps'));
+  assert.ok(imported.services.includes('digital-birthday-gifts'));
+  assert.ok(imported.services.includes('romantic-gifts-girlfriend-proposals'));
   assert.deepEqual(imported.projects, ['yeshicloth']);
 });
 

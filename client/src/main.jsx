@@ -14,6 +14,7 @@ import './styles/nav-drawer.css';
 import './styles/matrix.css';
 import './styles/consent.css';
 import './styles/legal.css';
+import './styles/gifts.css';
 
 import { App } from './app/App.jsx';
 

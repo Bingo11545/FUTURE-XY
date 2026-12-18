@@ -228,7 +228,10 @@ export function Navbar() {
   }, []);
 
   const menus = {
-    services: services.map((service) => ({ to: `/services/${service.slug}`, label: service.title })),
+    services: [
+      { to: '/services/digital-gifts', label: 'Personalized Digital Gifts' },
+      ...services.map((service) => ({ to: `/services/${service.slug}`, label: service.title })),
+    ],
     products: (products ?? []).map((item) => ({ to: `/products/${item.slug}`, label: item.name })),
   };
 

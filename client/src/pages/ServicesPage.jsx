@@ -9,7 +9,7 @@ export function ServicesPage() {
   usePageMeta({
     title: 'Digital Services',
     description:
-      'Web development, maintenance, PWAs, mobile apps, Chrome extensions, Electron desktop applications, SEO, digital marketing, Google Business Profile, Google Ads, Telegram bots and social media boosts from FUTURE XY.',
+      'Web development, maintenance, PWAs, mobile apps, Chrome extensions, Electron desktop applications, SEO, digital marketing and personalized digital gifts from FUTURE XY.',
     keywords: [
       'FUTURE XY digital services',
       'website development',
@@ -18,7 +18,8 @@ export function ServicesPage() {
       'GEO',
       'PWA development',
       'digital marketing',
-      'Telegram bots',
+      'personalized digital gifts',
+      'digital birthday gifts',
     ],
     pageType: 'CollectionPage',
     breadcrumbs: [

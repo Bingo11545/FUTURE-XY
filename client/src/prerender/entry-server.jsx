@@ -90,7 +90,8 @@ export function renderServicePage(slug, origin) {
       description: service.seoDescription,
       keywords: service.keywords,
       canonicalUrl,
-      image: `${origin}/logo.png`,
+      // Use the service image when it has one (digital gifts), otherwise the logo.
+      image: service.image ? `${origin}${service.image}` : `${origin}/logo.png`,
       graph,
     }),
   };

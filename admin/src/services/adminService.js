@@ -31,6 +31,7 @@ export const adminService = {
   },
   orders: {
     list: (params) => api.get(`/admin/orders${toQuery(params)}`),
+    get: (id) => api.get(`/admin/orders/${id}`),
     update: (id, data) => api.patch(`/admin/orders/${id}`, data),
   },
   messages: {

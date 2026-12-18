@@ -4,6 +4,7 @@ export * from './constants/statuses.js';
 export * from './constants/serviceCategories.js';
 export * from './constants/products.js';
 export * from './constants/socialLinks.js';
+export * from './constants/giftCatalog.js';
 
 // Utilities
 export * from './utils/slugify.js';
@@ -15,6 +16,7 @@ export * from './utils/validators.js';
 export * from './schemas/contactSchema.js';
 export * from './schemas/quoteSchema.js';
 export * from './schemas/orderSchema.js';
+export * from './schemas/giftOrderSchema.js';
 
 // API response helpers
 export * from './api/response.js';

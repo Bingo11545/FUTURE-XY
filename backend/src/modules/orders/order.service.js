@@ -1,4 +1,11 @@
-import { ORDER_STATUSES } from '@futurexy/shared/server';
+import {
+  GIFT_PHOTO_MAX_BYTES,
+  GIFT_PHOTO_MAX_CHARS,
+  GIFT_PHOTO_PATTERN,
+  ORDER_STATUSES,
+  findGiftPackage,
+  findGiftService,
+} from '@futurexy/shared/server';
 import { OrderModel } from '../../models/Order.js';
 import { ProductModel } from '../../models/Product.js';
 import { ApiError } from '../../utils/ApiError.js';
@@ -46,10 +53,88 @@ export async function createOrder(payload = {}) {
   return order;
 }
 
+/**
+ * Accepts only a small base64 JPEG/PNG/WebP data URL. Nothing is written to
+ * disk, so a crafted file name or path can never escape a folder.
+ */
+function normalizePhoto(raw) {
+  const value = typeof raw === 'string' ? raw.trim() : '';
+  if (!value) return '';
+
+  if (value.length > GIFT_PHOTO_MAX_CHARS || !GIFT_PHOTO_PATTERN.test(value)) {
+    throw ApiError.validation('Validation failed', [
+      { field: 'photoDataUrl', message: 'Upload a JPG, PNG or WebP image under 100 KB' },
+    ]);
+  }
+
+  const base64 = value.slice(value.indexOf(',') + 1);
+  const bytes = Buffer.from(base64, 'base64').length;
+  if (bytes === 0 || bytes > GIFT_PHOTO_MAX_BYTES) {
+    throw ApiError.validation('Validation failed', [
+      { field: 'photoDataUrl', message: 'Upload a JPG, PNG or WebP image under 100 KB' },
+    ]);
+  }
+
+  return value;
+}
+
+/**
+ * Creates a pending gift order in the same collection as product orders, so
+ * the existing dashboard, filters and status workflow keep working unchanged.
+ * The price always comes from the shared gift catalog.
+ */
+export async function createGiftOrder(payload = {}) {
+  const service = findGiftService(payload.giftSlug);
+  if (!service) {
+    throw ApiError.validation('Validation failed', [
+      { field: 'giftSlug', message: 'Choose an available gift service' },
+    ]);
+  }
+
+  const selected = findGiftPackage(service.slug, payload.packageLabel);
+  if (!selected) {
+    throw ApiError.validation('Validation failed', [
+      { field: 'packageLabel', message: 'Choose one of the available packages' },
+    ]);
+  }
+
+  const photoDataUrl = normalizePhoto(payload.photoDataUrl);
+  const message = String(payload.message ?? '').trim();
+  const instructions = String(payload.instructions ?? '').trim();
+
+  const order = await OrderModel.create({
+    reference: buildReference(),
+    kind: 'gift',
+    customerName: payload.customerName,
+    telegram: payload.telegram ?? '',
+    phone: payload.phone,
+    email: payload.email ?? '',
+    productName: service.title,
+    packageLabel: selected.label,
+    price: selected.price,
+    currency: 'ETB',
+    customerNote: instructions,
+    recipientName: payload.recipientName,
+    giftDetails: {
+      demoSlug: service.demoSlug,
+      theme: payload.theme ?? '',
+      colors: payload.colors ?? '',
+      musicPreference: payload.musicPreference ?? '',
+      message,
+      instructions,
+      photoDataUrl,
+    },
+    status: 'pending',
+    source: 'digital-gifts',
+  });
+
+  return order;
+}
+
 export async function listOrders(query = {}) {
   const { filter, sort, skip, limit, page } = buildListQuery(query, {
     allowedFilters: ['status'],
-    searchFields: ['customerName', 'telegram', 'phone', 'productName', 'reference'],
+    searchFields: ['customerName', 'telegram', 'phone', 'productName', 'recipientName', 'reference'],
     defaultSort: { createdAt: -1 },
   });
 
@@ -59,6 +144,13 @@ export async function listOrders(query = {}) {
   ]);
 
   return { items, pagination: buildPagination({ page, limit, total }) };
+}
+
+/** Admin detail read: the customer photo is excluded from list queries. */
+export async function getOrder(id) {
+  const order = await OrderModel.findById(id).select('+giftDetails.photoDataUrl').lean();
+  if (!order) throw ApiError.notFound('Order not found');
+  return order;
 }
 
 export async function updateOrder(id, payload = {}, adminId) {
