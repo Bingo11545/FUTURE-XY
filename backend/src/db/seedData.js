@@ -266,60 +266,15 @@ export const productsSeed = [
     seoDescription:
       'Buy TikTok Coins through FUTURE XY with coin packages, clear pricing and Telegram support. TikTok ላይ ተመልካች ሳይሆን Gifter ይሁኑ!',
   },
-  {
-    name: 'Unlimited Internet + 585 Birr Airtime',
-    slug: 'unlimited-internet-airtime',
-    category: 'Internet & Airtime',
-    icon: 'globe',
-    featured: true,
-    order: 4,
-    availability: 'on-request',
-    priceFrom: null,
-    shortDescription: 'Unlimited internet + 585 birr airtime, purchased for you by FUTURE XY.',
-    description:
-      'Unlimited internet plus 585 birr airtime. FUTURE XY purchases the offer for you through its available international payment method where the provider permits it. Price, provider, eligibility and activation details are confirmed before payment.',
-    features: [
-      'Unlimited internet + 585 birr airtime',
-      'Purchasing assistance',
-      'Price confirmed before payment',
-      'Terms confirmed before payment',
-    ],
-    benefits: ['Single monthly bundle', 'Purchased for you', 'Conditions confirmed in writing'],
-    packages: [
-      { label: 'Monthly plan', price: null, duration: '1 month', isDefault: true },
-    ],
-    deliveryInfo:
-      'We confirm the current provider offer, eligibility and activation time on Telegram before you pay. Activation is performed by the provider, not by FUTURE XY.',
-    terms:
-      'Offer details — provider, eligibility, fair-use policy, device restrictions, coverage limitations and activation conditions — must be verified before publishing or ordering. Nothing here guarantees availability, speed or instant activation. FUTURE XY is an independent purchasing-assistance service and is not the network operator.',
-    seoTitle: 'Unlimited Internet and Airtime Offer',
-    seoDescription:
-      'Unlimited internet plus 585 birr airtime, 1,700 ETB per month, purchased for you by FUTURE XY subject to provider terms.',
-  },
 ];
 
-export const offersSeed = [
-  {
-    title: 'Unlimited Internet + 585 Birr Airtime',
-    subtitle: 'Monthly bundle purchased for you',
-    description:
-      'Unlimited internet plus 585 birr airtime. FUTURE XY arranges the purchase through its international payment method where the provider allows it.',
-    badge: 'Bundle',
-    price: null,
-    currency: 'ETB',
-    period: 'month',
-    points: [
-      'Unlimited internet',
-      '585 birr airtime',
-      'Price confirmed before payment',
-      'Provider terms confirmed before payment',
-    ],
-    ctaLabel: 'Order via Telegram',
-    featured: true,
-    isActive: true,
-    order: 1,
-  },
-];
+/** Products removed from the catalog. Deleted from existing databases on seed. */
+export const deprecatedProductSlugs = ['unlimited-internet-airtime'];
+
+/** Offers for removed products. Deleted from existing databases on seed. */
+export const deprecatedOfferTitles = ['Unlimited Internet + 585 Birr Airtime'];
+
+export const offersSeed = [];
 
 export const settingsSeed = {
   key: 'site',

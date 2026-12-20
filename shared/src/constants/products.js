@@ -15,7 +15,6 @@ export function telegramLink(message = '') {
 export const PRODUCT_CATEGORIES = [
   'Telegram',
   'TikTok',
-  'Internet & Airtime',
   'Boosts',
   'Other',
 ];

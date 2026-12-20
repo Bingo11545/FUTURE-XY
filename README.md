@@ -7,9 +7,8 @@ FUTURE XY operates two divisions:
 
 - **Division A — Digital Services:** websites, maintenance, PWAs, SEO, digital marketing, Google
   Business Profile, Google Ads, Telegram bots, Facebook/Instagram/TikTok boosts.
-- **Division B — Digital Products & Subscriptions:** Telegram Premium, Telegram Stars, TikTok Coins
-  and an internet + airtime bundle, sold as **purchasing assistance** (not as an official partner of
-  any provider).
+- **Division B — Digital Products & Subscriptions:** Telegram Premium, Telegram Stars and TikTok
+  Coins, sold as **purchasing assistance** (not as an official partner of any provider).
 
 ## Status
 
@@ -46,8 +45,7 @@ future-xy/
 - **No credentials.** The UI and API never ask for card details, Telegram passwords or TikTok
   passwords, and never store payment credentials.
 - **Availability is explicit.** Products carry `available | limited | on-request | unavailable`, and
-  terms/delivery text is editable per product. The internet bundle ships with conditions that must be
-  verified with the provider before publishing.
+  terms/delivery text is editable per product.
 - **Prices live in MongoDB**, never in components. Packages have optional prices; an empty price
   renders “Contact for price”.
 
@@ -108,7 +106,7 @@ All variables live in the repository root `.env` (see `.env.example`). Required 
 Set `MONGODB_URI` to MongoDB Atlas (or a local `mongod`). Without it, development starts a temporary
 **in-memory** MongoDB and seeds it — convenient, but the data resets on restart.
 
-Seed content (admin, 11 services, 4 products, 1 offer, site settings) is created on first boot and by
+Seed content (admin, 11 services, 3 products, site settings) is created on first boot and by
 `npm run seed`. Existing records and owner-edited prices are never overwritten.
 
 ## Admin access

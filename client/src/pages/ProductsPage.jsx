@@ -49,7 +49,7 @@ export function ProductsPage() {
   usePageMeta({
     title: 'Digital Products & Subscriptions',
     description:
-      'Telegram Premium, Telegram Stars, TikTok Coins and internet bundles purchased for you by FUTURE XY. Order assistance on Telegram.',
+      'Telegram Premium, Telegram Stars and TikTok Coins purchased for you by FUTURE XY. Order assistance on Telegram.',
     keywords: [
       'digital products',
       'Telegram Premium',

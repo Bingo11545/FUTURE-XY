@@ -26,8 +26,6 @@ const BY_SLUG = {
   'telegram-premium': 'telegram-premium',
   'telegram-stars': 'telegram-stars',
   'tiktok-coins': 'tiktok-coins',
-  'unlimited-internet-airtime': 'internet',
-  'unlimited-internet': 'internet',
 };
 
 const BY_ICON = {

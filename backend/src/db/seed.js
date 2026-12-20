@@ -8,6 +8,8 @@ import { OfferModel } from '../models/Offer.js';
 import { WebsiteSettingsModel } from '../models/WebsiteSettings.js';
 import { ensureSeedAdmin } from '../modules/auth/auth.service.js';
 import {
+  deprecatedOfferTitles,
+  deprecatedProductSlugs,
   deprecatedServiceSlugs,
   offersSeed,
   productsSeed,
@@ -43,6 +45,23 @@ export async function seedDatabase({ quiet = true } = {}) {
   }
   if (legacyUnpublished > 0) log(`[seed] ${legacyUnpublished} legacy services unpublished`);
 
+  // Discontinued products are deleted from existing databases so they cannot reappear.
+  const removedProducts = await ProductModel.find({ slug: { $in: deprecatedProductSlugs } })
+    .select({ _id: 1 })
+    .lean();
+  const removedProductIds = removedProducts.map((product) => product._id);
+  const removedOffers = await OfferModel.deleteMany({
+    $or: [
+      { product: { $in: removedProductIds } },
+      { title: { $in: deprecatedOfferTitles } },
+    ],
+  });
+  if (removedOffers.deletedCount > 0) log(`[seed] ${removedOffers.deletedCount} discontinued offers removed`);
+  if (removedProductIds.length > 0) {
+    const result = await ProductModel.deleteMany({ _id: { $in: removedProductIds } });
+    log(`[seed] ${result.deletedCount} discontinued products removed`);
+  }
+
   let createdProducts = 0;
   for (const product of productsSeed) {
     if (await ProductModel.exists({ slug: product.slug })) continue;
@@ -51,9 +70,9 @@ export async function seedDatabase({ quiet = true } = {}) {
   }
   if (createdProducts > 0) log(`[seed] ${createdProducts} products created`);
 
-  if ((await OfferModel.estimatedDocumentCount()) === 0) {
-    const bundle = await ProductModel.findOne({ slug: 'unlimited-internet-airtime' }).lean();
-    await OfferModel.create({ ...offersSeed[0], product: bundle?._id ?? null });
+  for (const offer of offersSeed) {
+    if (await OfferModel.exists({ title: offer.title })) continue;
+    await OfferModel.create(offer);
     log('[seed] promotional offer created');
   }
 
