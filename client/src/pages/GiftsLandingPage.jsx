@@ -114,8 +114,8 @@ export function GiftsLandingPage() {
             <h1 className="gifts-hero__title">Turn Your Feelings Into Digital Memories.</h1>
             <p className="gifts-hero__lead">
               A gift that opens from a link: their name on the screen, your words, your photos and
-              music. Birthday, Christmas and romantic experiences, built for one person and kept
-              private.
+              music. Birthday, Christmas, Genna and romantic experiences, built for one person and
+              kept private.
             </p>
             <div className="gifts-hero__actions">
               <Link className="gifts-cta" to={`${PATH}#demos`} onClick={scrollToDemos}>
@@ -153,7 +153,7 @@ export function GiftsLandingPage() {
         <div className="container">
           <div className="section__head">
             <div>
-              <span className="eyebrow">Three experiences</span>
+              <span className="eyebrow">Four experiences</span>
               <h2 className="section__title" id="gifts-demos-title">
                 Open a real gift before you order
               </h2>
@@ -215,7 +215,7 @@ export function GiftsLandingPage() {
             <div>
               <span className="eyebrow">Pricing</span>
               <h2 className="section__title" id="gifts-pricing-title">
-                One price list for all three gifts
+                One price list for all four gifts
               </h2>
             </div>
             <p className="muted gifts-section-note">

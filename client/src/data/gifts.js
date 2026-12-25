@@ -51,6 +51,22 @@ export const giftDemos = [
     themeLabel: 'Festive, warm, magical',
   },
   {
+    slug: 'genna',
+    route: '/services/digital-gifts/genna',
+    serviceSlug: 'digital-genna-gifts',
+    label: 'Genna',
+    title: 'Digital Genna Gift',
+    heading: 'Melkam Genna, Selam!',
+    cta: 'Enter the Genna Village',
+    summary:
+      'An interactive Ethiopian Christmas village: a glowing ensete tree, tukul houses, a chibo bonfire, the Genna stick game, hidden gifts, Amharic greetings and festive music.',
+    image: '/gifts/genna-cover.webp',
+    imageAlt:
+      'Ethiopian Genna village at night with tukul huts, a glowing ensete tree, a bonfire and people in white netela shawls',
+    accent: '#f2c14e',
+    themeLabel: 'Cultural, interactive, game-like',
+  },
+  {
     slug: 'romantic',
     route: '/services/digital-gifts/romantic',
     serviceSlug: 'romantic-gifts-girlfriend-proposals',
@@ -213,7 +229,7 @@ const giftCatalog = [
       'Online Christmas Card',
       'Christmas Gift Ethiopia',
     ],
-    related: ['digital-birthday-gifts', 'romantic-gifts-girlfriend-proposals', 'digital-marketing'],
+    related: ['digital-genna-gifts', 'digital-birthday-gifts', 'romantic-gifts-girlfriend-proposals'],
     priceFrom: priceFrom('digital-christmas-gifts'),
     packages: packagesFor('digital-christmas-gifts'),
     demoPath: '/services/digital-gifts/christmas',
@@ -294,6 +310,121 @@ const giftCatalog = [
         question: 'Does it work without sound?',
         answer:
           'Yes. Every scene is complete without audio, and the music button appears only as an option.',
+      },
+    ],
+  },
+  {
+    slug: 'digital-genna-gifts',
+    demoSlug: 'genna',
+    title: 'Digital Genna Gifts',
+    icon: 'sparkles',
+    shortDescription:
+      'An interactive Ethiopian Genna village with a glowing ensete tree, tukul houses, a bonfire, the traditional Genna stick game, hidden gifts and festive music.',
+    features: [
+      'Personalised Amharic and English Genna greeting',
+      'Interactive 3D Ethiopian village',
+      'Playable Genna stick game with three levels',
+      'Clickable gifts and hidden treasures',
+      'Traditional music with play, pause and mute',
+      'Photo memories and a written message',
+    ],
+    benefits: [
+      'A Genna greeting that feels like a place, not a card',
+      'A game the whole family can play together',
+      'Opens from one link on any phone or laptop',
+    ],
+    seoTitle: 'Digital Genna Gifts — Ethiopian Christmas Experience',
+    seoDescription:
+      'Order a personalised digital Genna gift from FUTURE XY. An interactive Ethiopian Christmas village with the Genna stick game, gifts, Amharic greetings, music and your message.',
+    keywords: [
+      'Digital Genna Gift',
+      'Ethiopian Christmas Gift',
+      'Genna Game Online',
+      'Melkam Genna Greeting',
+    ],
+    related: ['digital-christmas-gifts', 'digital-birthday-gifts', 'romantic-gifts-girlfriend-proposals'],
+    priceFrom: priceFrom('digital-genna-gifts'),
+    packages: packagesFor('digital-genna-gifts'),
+    demoPath: '/services/digital-gifts/genna',
+    image: '/gifts/genna-cover.webp',
+    imageAlt:
+      'Ethiopian Genna village at night with tukul huts, a glowing ensete tree, a bonfire and people in white netela shawls',
+    h1: 'Digital Genna Gifts',
+    intro: [
+      'Genna (ገና) is the Ethiopian Christmas: a night of light, a shared meal and the joyful stick game the shepherds played when they heard the good news. A digital Genna gift turns your greeting into that village, with the recipient name on the screen.',
+      'FUTURE XY builds each Genna gift with your message, your photos, the colours you choose and the names of the people celebrating. You review the finished experience before it is sent.',
+    ],
+    problems: [
+      {
+        title: 'A generic Christmas card',
+        text: 'A copied festive image does not carry Ethiopian culture, your family or your words.',
+      },
+      {
+        title: 'Family spread across cities',
+        text: 'One link brings everyone into the same village at the same time, from anywhere.',
+      },
+      {
+        title: 'Children and elders together',
+        text: 'A game, glowing gifts and Amharic greetings give every age something to enjoy.',
+      },
+    ],
+    deliverables: [
+      {
+        title: 'Genna village scene',
+        text: 'A 3D Ethiopian village with tukul houses, an ensete tree strung with lights, a chibo bonfire and animated villagers.',
+      },
+      {
+        title: 'Playable Genna game',
+        text: 'A simplified, family-friendly stick game with three levels, sound effects, a score and a timer.',
+      },
+      {
+        title: 'Gifts and hidden treasures',
+        text: 'Clickable gift boxes and glowing collectibles that tell the story of the Genna feast.',
+      },
+      {
+        title: 'Amharic and English greetings',
+        text: 'Personalised greetings in Ethiopic script with English translations, plus your own message card.',
+      },
+      {
+        title: 'Music player',
+        text: 'A play, pause and mute control with the track title and status. Sound never starts by itself.',
+      },
+      {
+        title: 'Private shareable link',
+        text: 'One link tested on phone and desktop, ready to send on the day of the feast.',
+      },
+    ],
+    audience: [
+      'Families sending a Genna greeting to relatives abroad',
+      'Friends who want a fun, playable Christmas message',
+      'Teams and communities celebrating Ethiopian Christmas together',
+    ],
+    process: [
+      { title: 'Send the details', text: 'Share the greeting, the recipient name, photos, colours and any special message.' },
+      { title: 'We build it', text: 'The village experience is prepared with your content and music.' },
+      { title: 'You review it', text: 'You open the preview link and ask for wording or photo changes.' },
+      { title: 'You send it', text: 'The final link arrives on the date you choose.' },
+    ],
+    faqs: [
+      {
+        question: 'What is Genna?',
+        answer:
+          'Genna (ገና) is Ethiopian Orthodox Christmas, celebrated on 7 January. The name also belongs to the traditional stick-and-ball game played on that day.',
+      },
+      {
+        question: 'Does the music play by itself?',
+        answer:
+          'No. Browsers block sound until a visitor acts. The track starts only when the visitor presses Start or Play, and can be paused or muted at any time.',
+      },
+      {
+        question: 'Does the game work on a phone?',
+        answer:
+          'Yes. The game has a joystick and a Strike button for touch screens, and keyboard controls on desktop. It also works with reduced-motion settings.',
+      },
+      {
+        question: 'Can I send one gift to a whole family?',
+        answer:
+          'Yes. Give the family name as the recipient and write a greeting that addresses everyone. Photos and colours are set from your order details.',
       },
     ],
   },
@@ -421,7 +552,7 @@ export const giftsHowItWorks = [
   {
     step: '01',
     title: 'Choose a gift',
-    text: 'Pick birthday, Christmas or romantic, then choose the package that matches the photos and extras you want.',
+    text: 'Pick birthday, Christmas, Genna or romantic, then choose the package that matches the photos and extras you want.',
   },
   {
     step: '02',
@@ -476,12 +607,13 @@ export const giftsFaqs = [
 export const giftsSeo = {
   title: 'Personalized Digital Gifts in Ethiopia',
   description:
-    'Turn your feelings into digital memories. Personalised birthday, Christmas and romantic gifts with photos, music and animation, built by FUTURE XY in Ethiopia.',
+    'Turn your feelings into digital memories. Personalised birthday, Christmas, Genna and romantic gifts with photos, music and animation, built by FUTURE XY in Ethiopia.',
   keywords: [
     'Personalized Digital Gifts',
     'Digital Gift Ethiopia',
     'Online Birthday Gift',
     'Digital Christmas Gift',
+    'Ethiopian Genna Gift',
     'Girlfriend Proposal Website',
   ],
 };

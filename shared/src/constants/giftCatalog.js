@@ -83,6 +83,31 @@ export const GIFT_SERVICES = [
       },
     ],
   },
+  {
+    slug: 'digital-genna-gifts',
+    demoSlug: 'genna',
+    title: 'Digital Genna Gifts',
+    packages: [
+      {
+        label: 'Classic Genna',
+        price: 1500,
+        duration: 'Ready in 3 days',
+        description: 'A Genna greeting page with an Ethiopian Christmas scene and a written wish.',
+      },
+      {
+        label: 'Premium Genna',
+        price: 2500,
+        duration: 'Ready in 3 days',
+        description: 'The interactive Genna village, the Genna game, gifts, music and six photos.',
+      },
+      {
+        label: 'Signature Genna',
+        price: 4000,
+        duration: 'Ready in 2 days',
+        description: 'Everything in Premium plus a family greeting sequence and a shareable private link.',
+      },
+    ],
+  },
 ];
 
 /** Address styles offered in the order form. */

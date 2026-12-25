@@ -15,6 +15,7 @@ import './styles/matrix.css';
 import './styles/consent.css';
 import './styles/legal.css';
 import './styles/gifts.css';
+import './styles/genna.css';
 
 import { App } from './app/App.jsx';
 

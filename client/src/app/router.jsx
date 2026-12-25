@@ -28,6 +28,9 @@ const ChristmasGiftPage = lazy(() =>
 const RomanticGiftPage = lazy(() =>
   import('../pages/gifts/RomanticGiftPage.jsx').then((module) => ({ default: module.RomanticGiftPage })),
 );
+const GennaGiftPage = lazy(() =>
+  import('../pages/gifts/GennaGiftPage.jsx').then((module) => ({ default: module.GennaGiftPage })),
+);
 
 export const router = createBrowserRouter([
   // Gift demos have their own visual identity, so they render without the site
@@ -35,6 +38,7 @@ export const router = createBrowserRouter([
   { path: '/services/digital-gifts/birthday', element: <BirthdayGiftPage /> },
   { path: '/services/digital-gifts/christmas', element: <ChristmasGiftPage /> },
   { path: '/services/digital-gifts/romantic', element: <RomanticGiftPage /> },
+  { path: '/services/digital-gifts/genna', element: <GennaGiftPage /> },
   {
     path: '/',
     element: <SiteLayout />,
