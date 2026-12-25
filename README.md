@@ -40,7 +40,7 @@ future-xy/
 ## Business rules encoded in the product
 
 - **Telegram is the order channel.** Every product page saves a **pending** order and then opens
-  `https://t.me/h1webdevlopment` with the product, package, price and reference pre-filled. Opening
+  `https://t.me/h1webdevelopment` with the product, package, price and reference pre-filled. Opening
   Telegram does not confirm anything: the dashboard status does.
 - **No credentials.** The UI and API never ask for card details, Telegram passwords or TikTok
   passwords, and never store payment credentials.
@@ -68,7 +68,7 @@ Centralised in `shared/src/constants/socialLinks.js` and editable in
 
 | Channel | URL |
 | --- | --- |
-| Telegram support | `https://t.me/h1webdevlopment` |
+| Telegram support | `https://t.me/h1webdevelopment` |
 | WhatsApp | `https://wa.me/251935224855` |
 | Telegram group | `https://t.me/FUTUREXY01` |
 | Telegram channel | `https://t.me/FUTUREXY0` |
@@ -177,7 +177,7 @@ The official logo is `FUTURE XY Orbital Tech Logo.png` at the repository root, c
 the site icon/metadata image. On dark surfaces it is blended with `mix-blend-mode: screen` so the
 original black artwork background disappears without altering the artwork.
 
-Telegram contact everywhere: **@h1webdevlopment** (`https://t.me/h1webdevlopment`), centralised in
+Telegram contact everywhere: **@h1webdevelopment** (`https://t.me/h1webdevelopment`), centralised in
 `shared/src/constants/products.js` and rendered through the shared `TelegramButton` component.
 
 ## Architecture

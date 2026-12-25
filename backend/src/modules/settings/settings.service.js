@@ -1,6 +1,7 @@
 import {
   isValidHttpUrl,
   mergeSocialLinks,
+  normalizeTelegramContactUrl,
   publicSocialLinks,
   socialLinkDefaults,
 } from '@futurexy/shared/server';
@@ -35,7 +36,10 @@ export async function getAdminSettings() {
     siteName: plain.siteName,
     tagline: plain.tagline,
     description: plain.description,
-    contact: plain.contact,
+    contact: {
+      ...plain.contact,
+      telegram: normalizeTelegramContactUrl(plain.contact?.telegram),
+    },
     socialLinks: mergeSocialLinks(plain.socialLinks),
     updatedAt: plain.updatedAt,
   };
@@ -51,7 +55,10 @@ export async function getPublicSettings() {
     tagline: plain.tagline,
     description: plain.description,
     logo: plain.logo,
-    contact: plain.contact,
+    contact: {
+      ...plain.contact,
+      telegram: normalizeTelegramContactUrl(plain.contact?.telegram),
+    },
     social: plain.social,
     seo: plain.seo,
     socialLinks: publicSocialLinks(plain.socialLinks),
@@ -105,7 +112,9 @@ export async function updateSettings(payload = {}) {
 
   settings.contact.email = String(contact.email ?? settings.contact.email ?? '').trim();
   settings.contact.phone = String(contact.phone ?? settings.contact.phone ?? '').trim();
-  if (contact.telegram !== undefined) settings.contact.telegram = String(contact.telegram).trim();
+  if (contact.telegram !== undefined) {
+    settings.contact.telegram = normalizeTelegramContactUrl(contact.telegram);
+  }
   if (contact.whatsapp !== undefined) settings.contact.whatsapp = String(contact.whatsapp).trim();
 
   // Merge over defaults so a missing key keeps its official value.

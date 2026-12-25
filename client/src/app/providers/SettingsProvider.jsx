@@ -1,5 +1,10 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { socialLinkDefaults, socialLinks as officialLinks, mergeSocialLinks } from '@futurexy/shared';
+import {
+  socialLinkDefaults,
+  socialLinks as officialLinks,
+  mergeSocialLinks,
+  normalizeTelegramContactUrl,
+} from '@futurexy/shared';
 import { api } from '../../services/api.js';
 import { useApi } from '../../hooks/useApi.js';
 
@@ -40,7 +45,7 @@ export function SiteSettingsProvider({ children }) {
       settings: data ?? null,
       socialLinks: [...links].sort((a, b) => (a.order ?? 0) - (b.order ?? 0)),
       contact: {
-        telegram: data?.contact?.telegram || officialLinks.telegramContact,
+        telegram: normalizeTelegramContactUrl(data?.contact?.telegram),
         whatsapp: data?.contact?.whatsapp || officialLinks.whatsapp,
         phone: data?.contact?.phone ?? '',
         email: data?.contact?.email ?? '',
@@ -60,7 +65,7 @@ export function useSiteSettings() {
       settings: null,
       socialLinks: FALLBACK_LINKS,
       contact: {
-        telegram: officialLinks.telegramContact,
+        telegram: normalizeTelegramContactUrl(officialLinks.telegramContact),
         whatsapp: officialLinks.whatsapp,
         phone: '',
         email: '',

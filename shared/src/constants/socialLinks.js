@@ -4,7 +4,7 @@
  * fallback when settings are unavailable.
  */
 export const socialLinks = {
-  telegramContact: 'https://t.me/h1webdevlopment',
+  telegramContact: 'https://t.me/h1webdevelopment',
   telegramGroup: 'https://t.me/FUTUREXY01',
   telegramChannel: 'https://t.me/FUTUREXY0',
   whatsapp: 'https://wa.me/251935224855',
@@ -15,6 +15,15 @@ export const socialLinks = {
 };
 
 export const TELEGRAM_SUPPORT_URL = socialLinks.telegramContact;
+
+const LEGACY_TELEGRAM_CONTACT = /^(?:https?:\/\/)?(?:www\.)?(?:t\.me|telegram\.me)\/h1webdevlopment\/?(?:[?#].*)?$/i;
+
+/** Maps the retired Telegram support handle to the current account. */
+export function normalizeTelegramContactUrl(url, fallback = socialLinks.telegramContact) {
+  const value = String(url ?? '').trim();
+  if (!value) return fallback;
+  return LEGACY_TELEGRAM_CONTACT.test(value) ? fallback : value;
+}
 export const WHATSAPP_NUMBER = '+251935224855';
 export const WHATSAPP_DISPLAY_NUMBER = '+251 935 224 855';
 export const WHATSAPP_URL = socialLinks.whatsapp;
@@ -112,12 +121,13 @@ export function mergeSocialLinks(stored) {
   if (!Array.isArray(stored) || stored.length === 0) return socialLinkDefaults;
 
   // Normalize legacy unofficial URLs (e.g. web.facebook.com) to the official ones.
-  const normalizeUrl = (key, url) => {
+  const normalizeUrl = (key, url, fallback) => {
     const value = String(url ?? '').trim();
     if (!value) return fallback.url;
     if (key === 'facebook' && /web\.facebook\.com\/people\/Futurexy/i.test(value)) {
       return 'https://www.facebook.com/people/Futurexy/61596711419287/';
     }
+    if (key === 'telegramContact') return normalizeTelegramContactUrl(value, fallback.url);
     return value;
   };
 
@@ -127,7 +137,7 @@ export function mergeSocialLinks(stored) {
     return {
       ...fallback,
       label: match.label || fallback.label,
-      url: normalizeUrl(fallback.key, match.url) || fallback.url,
+      url: normalizeUrl(fallback.key, match.url, fallback) || fallback.url,
       enabled: match.enabled !== false,
       showOnSite: match.showOnSite !== false,
       order: Number.isFinite(match.order) ? match.order : fallback.order,

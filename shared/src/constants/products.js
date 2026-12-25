@@ -1,7 +1,7 @@
 /** Telegram is the single support and ordering channel for FUTURE XY. */
-export const TELEGRAM_USERNAME = '@h1webdevlopment';
-export const TELEGRAM_HANDLE = 'h1webdevlopment';
-export const TELEGRAM_URL = 'https://t.me/h1webdevlopment';
+export const TELEGRAM_USERNAME = '@h1webdevelopment';
+export const TELEGRAM_HANDLE = 'h1webdevelopment';
+export const TELEGRAM_URL = 'https://t.me/h1webdevelopment';
 
 /**
  * Deep link that pre-fills the message when the client supports it.
